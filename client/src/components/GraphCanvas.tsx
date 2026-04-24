@@ -299,16 +299,7 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick, evoluti
     ctx.restore();
   }, []);
 
-  // ═══ HITBOX — large invisible circle for EVERY node ═══
-  const nodePointerAreaPaint = useCallback((node: any, color: string, ctx: CanvasRenderingContext2D) => {
-    const x = node.x;
-    const y = node.y;
-    if (x === undefined || y === undefined) return;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(x, y, 40, 0, 2 * Math.PI, false);
-    ctx.fill();
-  }, []);
+
 
   // ═══ LINK RENDERING — uses safe roundedRect polyfill ═══
   const linkCanvasObject = useCallback((link: any, ctx: CanvasRenderingContext2D, gs: number) => {
@@ -483,10 +474,11 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick, evoluti
         enableNodeDrag={true}
         enableZoomInteraction={true}
         enablePanInteraction={true}
+        nodeRelSize={12}
         nodeCanvasObject={nodeCanvasObject}
         nodeCanvasObjectMode={NODE_MODE}
-        nodePointerAreaPaint={nodePointerAreaPaint}
         linkCanvasObject={linkCanvasObject}
+        linkCanvasObjectMode={NODE_MODE}
         linkDirectionalArrowLength={0}
         onNodeHover={handleNodeHover}
         onNodeClick={handleNodeClick}

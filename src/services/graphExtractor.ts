@@ -58,7 +58,7 @@ const GraphSchema = z.object({
 
 // ─── Extraction Prompt ───────────────────────────────────────────────────────
 
-const EXTRACTION_SYSTEM_PROMPT = `You are a geopolitical intelligence analyst. Extract a COMPREHENSIVE knowledge graph from the provided text. You must return a MINIMUM of 25 nodes and MINIMUM of 30 edges. Do not be conservative — extract every meaningful entity.
+const EXTRACTION_SYSTEM_PROMPT = `You are a geopolitical intelligence analyst. Extract a COMPREHENSIVE knowledge graph from the provided text. You must return a MINIMUM of 12 nodes and MINIMUM of 18 edges. Do not be conservative — extract every meaningful entity.
 
 Node types to extract exhaustively: COUNTRY, PERSON (leaders, generals, diplomats, officials), ORGANIZATION (military, UN bodies, alliances, NGOs, oil cartels, banks), LOCATION (cities, straits, bases, borders, regions), EVENT (battles, sanctions, treaties, summits, attacks), CONCEPT (sanctions, nuclear deal, oil embargo, ceasefire), RESOURCE (oil, gas, weapons systems, uranium).
 

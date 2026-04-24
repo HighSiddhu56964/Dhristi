@@ -50,7 +50,7 @@ router.get("/rules", (_req: Request, res: Response): void => {
 
 // GET /api/alerts/:id
 router.get("/:id", (req: Request, res: Response): void => {
-  const alert = getAlertById(req.params.id);
+  const alert = getAlertById(req.params.id as string);
   if (!alert) {
     res.status(404).json({ error: "Alert not found" });
     return;
@@ -60,7 +60,7 @@ router.get("/:id", (req: Request, res: Response): void => {
 
 // PATCH /api/alerts/:id/ack
 router.patch("/:id/ack", (req: Request, res: Response): void => {
-  const success = acknowledgeAlert(req.params.id);
+  const success = acknowledgeAlert(req.params.id as string);
   if (!success) {
     res.status(404).json({ error: "Alert not found or already processed" });
     return;
@@ -70,7 +70,7 @@ router.patch("/:id/ack", (req: Request, res: Response): void => {
 
 // PATCH /api/alerts/:id/dismiss
 router.patch("/:id/dismiss", (req: Request, res: Response): void => {
-  const success = dismissAlert(req.params.id);
+  const success = dismissAlert(req.params.id as string);
   if (!success) {
     res.status(404).json({ error: "Alert not found" });
     return;
@@ -80,7 +80,7 @@ router.patch("/:id/dismiss", (req: Request, res: Response): void => {
 
 // PATCH /api/alerts/:id/archive
 router.patch("/:id/archive", (req: Request, res: Response): void => {
-  const success = archiveAlert(req.params.id);
+  const success = archiveAlert(req.params.id as string);
   if (!success) {
     res.status(404).json({ error: "Alert not found" });
     return;
