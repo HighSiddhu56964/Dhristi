@@ -64,6 +64,14 @@ export async function initNeo4j(): Promise<void> {
   }
 }
 
+/**
+ * Get a new Neo4j session. Caller is responsible for closing it.
+ */
+export function getNeo4jSession(): Session | null {
+  if (!driver) return null;
+  return driver.session();
+}
+
 // ─── Save Graph ──────────────────────────────────────────────────────────────
 
 /**
@@ -113,9 +121,22 @@ export async function saveGraphToNeo4j(
         `MATCH (a:Entity {id: $source})
          MATCH (b:Entity {id: $target})
          MERGE (a)-[r:${relType}]->(b)
-         SET r.weight      = $weight,
-             r.description = $description,
-             r.updatedAt   = datetime()`,
+         ON CREATE SET 
+             r.weight           = $weight,
+             r.description      = $description,
+             r.updatedAt        = datetime(),
+             r.confidence_alpha = 1,
+             r.confidence_beta  = 1,
+             r.confidence_score = 0.5,
+             r.source_count     = 1,
+             r.first_seen       = timestamp(),
+             r.last_confirmed   = timestamp()
+         ON MATCH SET 
+             r.weight           = $weight,
+             r.description      = $description,
+             r.updatedAt        = datetime(),
+             r.last_confirmed   = timestamp(),
+             r.source_count     = coalesce(r.source_count, 1) + 1`,
         {
           source: edge.source,
           target: edge.target,
@@ -218,6 +239,48 @@ export async function getGraphSnapshot(
 }
 
 // ─── Shutdown ────────────────────────────────────────────────────────────────
+
+/**
+ * Update the confidence scores for a specific edge.
+ */
+export async function updateEdgeConfidence(
+  source: string,
+  target: string,
+  relation: string,
+  confirmed: boolean
+): Promise<void> {
+  if (!driver) {
+    console.warn("[Neo4j] Driver not available — skipping confidence update");
+    return;
+  }
+
+  const session: Session = driver.session();
+  const relType = sanitizeRelType(relation);
+
+  try {
+    await session.run(
+      `MATCH (a:Entity {id: $source})-[r:${relType}]->(b:Entity {id: $target})
+       SET r.confidence_alpha = coalesce(r.confidence_alpha, 1) + $alphaInc,
+           r.confidence_beta  = coalesce(r.confidence_beta, 1) + $betaInc
+       WITH r
+       SET r.confidence_score = toFloat(r.confidence_alpha) / (r.confidence_alpha + r.confidence_beta),
+           r.last_confirmed   = timestamp()`,
+      {
+        source,
+        target,
+        alphaInc: confirmed ? 1 : 0,
+        betaInc: confirmed ? 0 : 1
+      }
+    );
+  } catch (err) {
+    console.error(
+      "[Neo4j] ❌ Error updating edge confidence:",
+      err instanceof Error ? err.message : err
+    );
+  } finally {
+    await session.close();
+  }
+}
 
 /**
  * Gracefully close the Neo4j driver.

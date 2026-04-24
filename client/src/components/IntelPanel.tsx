@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo } from "react";
 import type { NodeData, GraphPayload, WikiInfo, NodeDetails } from "../types";
 import { getColor } from "../types";
 import { Activity, ShieldAlert, Zap, Box, Lock, TrendingUp, Info, ActivitySquare } from 'lucide-react';
+import GeospatialMap from "./GeospatialMap";
 
 interface Props {
   node: NodeData | null;
@@ -95,9 +96,10 @@ export default function IntelPanel({ node, graphData, onClose, onNavigate, onExp
         <div className="ip-media">
           <img
             className="ip-thumb"
-            src={wiki?.thumbnail || `https://source.unsplash.com/featured/?${imageQuery}`}
+            src={wiki?.thumbnail || `https://ui-avatars.com/api/?name=${encodeURIComponent(node.label || node.id)}&background=001100&color=00ff41&size=400&font-size=0.33&length=2`}
             alt={node.label}
-            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+            onError={(e) => { e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="%23001100"/><text x="50%" y="50%" font-family="monospace" font-size="40" fill="%2300ff41" dominant-baseline="middle" text-anchor="middle">INTEL</text></svg>'; }}
+            style={{ width: '100%', maxHeight: '220px', objectFit: 'cover' }}
           />
         </div>
 
@@ -147,25 +149,14 @@ export default function IntelPanel({ node, graphData, onClose, onNavigate, onExp
         </button>
 
         {/* ═══ GEOSPATIAL MAP ═══ */}
-        {['location', 'country', 'city', 'region'].includes((node.type || '').toLowerCase()) && (
+        {['location', 'country', 'city', 'region', 'base', 'port', 'strait', 'sea', 'ocean', 'canal'].includes((node.type || '').toLowerCase()) && (
           <div className="ip-section">
             <div className="ip-section-title">
               <span className="ip-section-icon">🗺️</span> Geospatial Intelligence
             </div>
-            <iframe
-              width="100%"
-              height="180"
-              frameBorder="0"
-              scrolling="no"
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(node.label || node.id)}&t=&z=5&ie=UTF8&iwloc=&output=embed`}
-              style={{
-                borderRadius: "8px",
-                border: "1px solid rgba(255,255,255,0.05)",
-                filter: "invert(90%) hue-rotate(180deg) saturate(150%) brightness(80%) opacity(85%)",
-                boxShadow: "0 4px 15px rgba(0,0,0,0.5)",
-                marginTop: "8px"
-              }}
-            />
+            <div style={{ marginTop: "8px" }}>
+              <GeospatialMap locationName={node.label || node.id} nodeType={node.type} />
+            </div>
           </div>
         )}
 

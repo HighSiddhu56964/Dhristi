@@ -68,7 +68,7 @@ Return ONLY this JSON structure with no markdown, no explanation, no preamble:
 Calibration rules you must follow: scenario probabilities must sum to exactly 100. Indicator values must be real numbers on a 0–100 index scale normalized against historical maximums for that indicator. Confidence band P10 must be less than P50 which must be less than P90. Every financial impact must include a specific dollar amount or percentage range, not vague descriptors.`;
 
 router.get("/:nodeId", async (req: Request, res: Response): Promise<void> => {
-  const { nodeId } = req.params;
+  const nodeId = req.params.nodeId as string;
   const nodeLabel = req.query.nodeLabel as string;
   const nodeType = req.query.nodeType as string;
 

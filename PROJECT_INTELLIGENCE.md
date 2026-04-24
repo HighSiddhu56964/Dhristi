@@ -101,25 +101,56 @@ drishti-v2/
 
 ---
 
-## 📈 Current Status & Progress
+## 📈 Detailed Roadmap & Progress Tracking
 
-### **Completed ✅**
-- [x] Core Knowledge Graph rendering engine.
-- [x] AI Extraction pipeline (GDELT + Wiki + OpenAI).
-- [x] Tactical UI System (Deep Space / Green theme).
-- [x] Predictive Analysis Module (Scenario Simulation).
-- [x] Graph Search integration in header.
-- [x] Neo4j persistence layer.
+### **Phase 1: Foundation & Core Intelligence** ✅
+*   **Completed:**
+    *   [x] Neo4j Persistent Graph Database integration.
+    *   [x] Real-time GDELT News ingestion & Contextual Wikipedia enrichment.
+    *   [x] "Deep Space" Tactical UI System (CSS Variables & Core Layout).
+    *   [x] Basic Knowledge Graph rendering (D3 + Force-Graph).
+*   **Remaining:**
+    *   *None (Core Foundation Solid).*
 
-### **In Progress ⏳**
-- [ ] Multi-scenario comparison grid in Predictive Panel.
-- [ ] Live AIS WebSocket streaming stability.
-- [ ] Autonomous "Alert" system in JARVIS sidebar.
+### **Phase 2: Predictive Intelligence & AI Interaction** 🔄
+*   **Completed:**
+    *   [x] JARVIS Assistant: Context-aware sidebar for natural language graph control.
+    *   [x] Predictive Analysis Module: LLM-driven "what-if" scenario simulation.
+    *   [x] Entity Locator: Global search with viewport auto-centering.
+    *   [x] Global Intelligence Globe (3D Geospatial View).
+*   **Remaining:**
+    *   [ ] Multi-scenario comparison grid: Side-by-side impact analysis.
+    *   [ ] AIS Live Stream Stability: Robust handling of high-frequency maritime data.
 
-### **Upcoming 🔜**
-- [ ] Historical Time-Travel (Graph versioning over time).
-- [ ] Exportable Intelligence Reports (PDF/JSON).
-- [ ] Mobile Tactical View (Responsive adaptation).
+### **Phase 3: Autonomous Alerting (CEP Engine)** ✅
+*   **Completed:**
+    *   [x] CEP Rule Engine: Real-time detection of centrality spikes & confidence collapses.
+    *   [x] Alert Service: Redis Streams / In-memory event pipeline.
+    *   [x] Alert Tray UI: Bottom-docked tactical notification center.
+    *   [x] WebSocket Integration: Live push of critical intelligence alerts.
+*   **Remaining:**
+    *   [ ] External Hooks: Integration for SMS/Email notifications (Twilio/SendGrid).
+
+### **Phase 4: Temporal Intelligence (Time-Travel)** ✅
+*   **Completed:**
+    *   [x] Snapshot Service: Capturing full graph state metadata in Neo4j.
+    *   [x] Temporal Slider: Interactive timeline UI for navigating graph history.
+    *   [x] State Reconstruction: Instant "Time-Travel" to previous intelligence queries.
+    *   [x] Auto-Snapshotting: Automatic tracking of intelligence evolution.
+*   **Remaining:**
+    *   [ ] Temporal Diff: Visual highlighting of nodes added/removed between two points in time.
+
+### **Phase 5: Collaborative Intelligence & Reporting** ✅
+*   **Completed:**
+    *   [x] Situation Report (SITREP): In-app generated briefings based on active graph state.
+    *   [x] Media Gallery: Intelligence imagery tracking and centralized display.
+    *   [x] Collaboration Hooks: Link generation for secure intelligence sharing.
+    *(Note: PDF/JSON explicit exporting was deprecated in favor of in-app operational overlays)*
+
+### **Phase 6: Mobile Tactical View** 🔜
+*   **Upcoming:**
+    *   [ ] Responsive Overhaul: Mobile-first adaptation for field intelligence.
+    *   [ ] PWA Support: Offline access to cached intelligence snapshots.
 
 ---
 

@@ -10,6 +10,7 @@ import OpenAI from "openai";
 import { z } from "zod";
 import type { KnowledgeGraph } from "../types/graph.js";
 import { deduplicateGraph } from "../utils/normalize.js";
+import { logEvent } from "./eventService.js";
 
 let openaiClient: OpenAI | null = null;
 function getOpenAI() {
@@ -31,11 +32,12 @@ const NodeSchema = z.object({
   id: z.string(),
   label: z.string(),
   type: z.string(),
+  importance: z.number().optional(),
   properties: z.object({
     description: z.string(),
     category: z.string(),
   }).passthrough(),
-});
+}).passthrough();
 
 const EdgeSchema = z.object({
   source: z.string(),
@@ -183,6 +185,33 @@ export async function generateKnowledgeGraph(
 
   // Deduplicate and normalize
   const graph = deduplicateGraph(validated as KnowledgeGraph);
+
+  // ─── Step 2.2: Log Events ───────────────────────────────────────────
+  for (const node of graph.nodes) {
+    const importance = (node as any).importance || 0.5;
+    if (importance >= 0.8) {
+      const nodeType = node.type || "unknown";
+      const descr = node.properties?.description?.substring(0, 50) || "";
+      await logEvent(
+        node.label,
+        'NODE_ADDED',
+        "High importance entity detected (" + nodeType + "): " + descr + "...",
+        importance >= 0.9 ? 'CRITICAL' : 'HIGH'
+      );
+    }
+  }
+
+  for (const edge of graph.edges) {
+    if (edge.weight >= 0.8) {
+      const descr = edge.description?.substring(0, 50) || "";
+      await logEvent(
+        edge.source + " -> " + edge.target,
+        'EDGE_CONFIRMED',
+        "Significant relationship discovered: " + edge.relationship + " (" + descr + "...)",
+        'MEDIUM'
+      );
+    }
+  }
 
   console.log(
     `[GraphExtractor] Extracted ${graph.nodes.length} nodes, ${graph.edges.length} edges`

@@ -473,7 +473,7 @@ body::after {
    LEGEND
    ══════════════════════════════════════════════════════════════════════ */
 .legend {
-  position: absolute; bottom: 16px; left: 16px; padding: 12px 16px;
+  position: absolute; bottom: 120px; left: 16px; padding: 12px 16px;
   background: var(--bg-panel); border: 1px solid var(--border);
   z-index: 50;
 }
@@ -708,7 +708,7 @@ body::after {
 .loading-overlay .sub { font-size: 10px; color: var(--text-dim); margin-top: 4px; }
 
 .error-box {
-  position: absolute; bottom: 20px; right: 20px; padding: 12px 16px;
+  position: absolute; bottom: 120px; right: 20px; padding: 12px 16px;
   background: rgba(255,32,64,0.06); border: 1px solid rgba(255,32,64,0.15);
   color: #ff6b6b; font-size: 11px; z-index: 200; max-width: 360px;
 }

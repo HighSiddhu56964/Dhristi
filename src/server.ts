@@ -10,8 +10,13 @@ import { Server as SocketIOServer } from "socket.io";
 import graphRoutes from "./routes/graphRoutes.js";
 import aviationRoutes from "./routes/aviationRoutes.js";
 import predictRoutes from "./routes/predictRoutes.js";
+import eventRoutes from "./routes/eventRoutes.js";
+import alertRoutes from "./routes/alertRoutes.js";
+import temporalRoutes from "./routes/temporalRoutes.js";
 import { initNeo4j, closeNeo4j } from "./services/neo4jService.js";
 import { initAisStream } from "./services/aisStreamService.js";
+import { initRedis, closeRedis } from "./config/redis.js";
+import { initAlertService } from "./services/alertService.js";
 
 const app = express();
 const server = http.createServer(app);
@@ -28,6 +33,13 @@ app.use(express.json());
 app.use("/graph/predict", predictRoutes);
 app.use("/graph", graphRoutes);
 app.use("/api/aviation", aviationRoutes);
+app.use("/api/events", eventRoutes);
+
+// Phase 3: Alert routes (always registered, service gated by feature flag)
+app.use("/api/alerts", alertRoutes);
+
+// Phase 4: Temporal Intelligence
+app.use("/api/temporal", temporalRoutes);
 
 // ─── Serve static frontend ──────────────────────────────────────────────────
 import path from "path";
@@ -77,6 +89,29 @@ async function startServer() {
   // Initialize Neo4j (non-fatal if unavailable)
   await initNeo4j();
 
+  // Phase 3: Initialize Redis + Alert Service (feature-gated)
+  if (process.env.ENABLE_ALERTS === 'true') {
+    const redisOk = await initRedis();
+    if (redisOk) {
+      initAlertService(io);
+      console.log("[Server] 🚨 Autonomous Alerting System ACTIVE");
+    } else {
+      // Alert service works without Redis (in-memory only, no persistence)
+      initAlertService(io);
+      console.log("[Server] 🚨 Alerting active (in-memory mode, Redis unavailable)");
+    }
+
+    // Emit a "System Startup" alert to verify UI
+    import("./services/alertService.js").then(m => {
+      m.emitGraphEvent("SYSTEM", "Drishti Engine", "core-01", { 
+        message: "Neural pipeline synchronized. Autonomous alerting active.",
+        status: "READY"
+      });
+    });
+  } else {
+    console.log("[Server] ⏸️  Alerting disabled (ENABLE_ALERTS != true)");
+  }
+
   // Initialize AIS Stream WebSocket Service
   initAisStream(io);
 
@@ -88,6 +123,7 @@ async function startServer() {
 ║  📡  POST /graph/query                                  ║
 ║  🌊  WSS  ws://localhost:${PORT}                             ║
 ║  📸  GET  /graph/snapshot                               ║
+║  🚨  GET  /api/alerts                                   ║
 ║  💚  GET  /health                                       ║
 ╚══════════════════════════════════════════════════════════╝
     `);
@@ -99,6 +135,7 @@ startServer();
 // ─── Graceful Shutdown ───────────────────────────────────────────────────
 const shutdown = async () => {
   console.log("\n[Server] Shutting down...");
+  await closeRedis();
   await closeNeo4j();
   process.exit(0);
 };

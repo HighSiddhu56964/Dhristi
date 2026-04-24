@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { IntelligenceTimeline } from './IntelligenceTimeline';
 
 interface Message {
   role: 'user' | 'jarvis';
@@ -19,6 +20,7 @@ export default function JarvisPanel({ onQuery, onSwitchView, activeView, loading
     { role: 'jarvis', content: 'JARVIS Intelligence System online. Enter a query to generate a knowledge graph or analyze global intelligence data.', timestamp: new Date() }
   ]);
   const [input, setInput] = useState('');
+  const [sidebarTab, setSidebarTab] = useState<'chat' | 'alerts'>('chat');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

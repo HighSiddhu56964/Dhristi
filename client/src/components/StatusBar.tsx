@@ -3,9 +3,11 @@ import { useState, useEffect } from 'react';
 interface StatusBarProps {
   activeView: 'globe' | 'graph';
   graphStats: { nodes: number; edges: number } | null;
+  showTelemetry: boolean;
+  onToggleTelemetry: () => void;
 }
 
-export default function StatusBar({ activeView, graphStats }: StatusBarProps) {
+export default function StatusBar({ activeView, graphStats, showTelemetry, onToggleTelemetry }: StatusBarProps) {
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -41,6 +43,19 @@ export default function StatusBar({ activeView, graphStats }: StatusBarProps) {
         )}
       </div>
       <div className="sb-right">
+        <button 
+          className={`sb-indicator ${showTelemetry ? 'online' : ''}`}
+          onClick={onToggleTelemetry}
+          style={{ 
+            cursor: 'pointer', 
+            marginRight: '12px',
+            background: showTelemetry ? 'rgba(0, 255, 65, 0.1)' : 'rgba(255, 174, 66, 0.1)',
+            borderColor: showTelemetry ? 'var(--green)' : 'var(--amber)',
+            color: showTelemetry ? 'var(--green)' : 'var(--amber)'
+          }}
+        >
+          {showTelemetry ? '📡 TELEMETRY: ACTIVE' : '📡 TELEMETRY: STASHED'}
+        </button>
         <span className="sb-time">{utcStr}</span>
         <span className="sb-indicator online">SYSTEMS ONLINE</span>
       </div>

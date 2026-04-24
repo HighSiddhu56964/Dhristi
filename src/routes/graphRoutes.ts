@@ -9,10 +9,11 @@ import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import { fetchContextData } from "../services/contextService.js";
 import { generateKnowledgeGraph } from "../services/graphExtractor.js";
-import { saveGraphToNeo4j, getGraphSnapshot } from "../services/neo4jService.js";
+import { saveGraphToNeo4j, getGraphSnapshot, getNeo4jSession } from "../services/neo4jService.js";
 import { fetchEntityInfo } from "../services/wikiService.js";
 import { normalizeGraph } from "../utils/graphNormalizer.js";
 import { analyzeGraphPredictively } from "../services/predictiveService.js";
+import { getAlgorithmResults } from "../services/graphAlgorithmService.js";
 
 const router = Router();
 
@@ -125,30 +126,50 @@ router.get("/entity/:label", async (req: Request, res: Response): Promise<void> 
 
     const info = await fetchEntityInfo(label);
 
-    if (!info) {
-      // Return a usable fallback instead of an error so IntelPanel always renders
-      res.json({
-        title: label,
-        summary: "Entity in knowledge graph",
-        description: "",
-        thumbnail: null,
-        url: `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(label)}`,
-        extract: "No Wikipedia article found for this entity. Try searching manually.",
-        categories: [],
-        connections: [],
-        type: "UNKNOWN",
-      });
-      return;
+    let result: any = info || {
+      title: label,
+      summary: "Entity in knowledge graph",
+      description: "",
+      thumbnail: null,
+      url: `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(label)}`,
+      extract: "No Wikipedia article found for this entity. Try searching manually.",
+      categories: [],
+      connections: [],
+      type: "UNKNOWN",
+    };
+    
+    // Add algorithm scores if enabled
+    if (process.env.ENABLE_GRAPH_ALGORITHMS === "true") {
+      const session = getNeo4jSession();
+      if (session) {
+        try {
+          const scores = await getAlgorithmResults(session, [label]);
+          if (scores.length > 0) {
+            result = {
+              ...result,
+              name: result.title,
+              pagerank_score: scores[0].pagerank_score,
+              betweenness_score: scores[0].betweenness_score,
+              community_id: scores[0].community_id,
+              importance: scores[0].pagerank_score
+            };
+          }
+        } catch (err) {
+          console.error("[GraphRoute] Failed to fetch algorithm scores", err);
+        } finally {
+          await session.close();
+        }
+      }
     }
 
-    res.json(info);
+    res.json(result);
   } catch (err) {
     // Graceful fallback — never return a 500 so IntelPanel always opens
     const label = String(req.params.label || "Unknown");
     console.error(`[Wiki] Entity fetch error for "${label}":`, err);
     res.json({
       title: label,
-      label: label,
+      name: label,
       summary: "Entity in knowledge graph",
       description: "",
       thumbnail: null,
@@ -157,6 +178,10 @@ router.get("/entity/:label", async (req: Request, res: Response): Promise<void> 
       categories: [],
       connections: [],
       type: "UNKNOWN",
+      pagerank_score: 0,
+      betweenness_score: 0,
+      community_id: 0,
+      importance: 0
     });
   }
 });

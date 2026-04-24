@@ -7,6 +7,8 @@ export interface NodeData {
   properties: { description: string; category: string; importance?: number; [k: string]: unknown };
   x?: number;
   y?: number;
+  importance?: number;
+  community_id?: number;
 }
 
 export interface EdgeData {
@@ -15,6 +17,7 @@ export interface EdgeData {
   relationship: string;
   weight: number;
   description: string;
+  confidence_score?: number;
 }
 
 export interface GraphPayload {
@@ -30,6 +33,10 @@ export interface WikiInfo {
   thumbnail?: string;
   url?: string;
   coordinates?: { lat: number; lng: number };
+  importance?: number;
+  pagerank_score?: number;
+  betweenness_score?: number;
+  community_id?: number;
 }
 
 export const TYPE_COLORS: Record<string, string> = {

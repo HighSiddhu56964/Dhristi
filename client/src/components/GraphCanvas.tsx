@@ -41,14 +41,20 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick }: Props
 
   const [hlNodes, setHlNodes] = useState<Set<string>>(new Set());
   const [hlLinks, setHlLinks] = useState<Set<any>>(new Set());
+  const [viewMode, setViewMode] = useState<'standard' | 'intelligence'>('standard');
 
   // Stable refs for canvas callbacks (avoids stale closures)
   const hlNodesRef = useRef(hlNodes);
   const hlLinksRef = useRef(hlLinks);
   const hoverNodeRef = useRef(hoverNode);
+  const viewModeRef = useRef(viewMode);
+  const wikiCacheRef = useRef(wikiCache);
+  
   hlNodesRef.current = hlNodes;
   hlLinksRef.current = hlLinks;
   hoverNodeRef.current = hoverNode;
+  viewModeRef.current = viewMode;
+  wikiCacheRef.current = wikiCache;
 
   // Expose methods to parent for search
   useImperativeHandle(ref, () => ({
@@ -161,8 +167,23 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick }: Props
 
     const hl = hlNodesRef.current.has(node.id);
     const hv = hoverNodeRef.current === node.id;
-    const col = getColor(node.type);
-    const R = 26;
+    let col = getColor(node.type);
+    
+    // Fallback info from wiki cache if backend didn't supply it directly
+    const nodeLabel = node.label || node.id;
+    const wikiInfo = wikiCacheRef.current[nodeLabel];
+    
+    const importance = node.importance ?? wikiInfo?.importance ?? 0;
+    const community_id = node.community_id ?? wikiInfo?.community_id;
+    
+    let R = 26;
+    if (viewModeRef.current === 'intelligence') {
+      R = 10 + importance * 30; // Min 10, scales up with importance
+      if (community_id !== undefined) {
+        col = d3.schemeCategory10[community_id % 10];
+      }
+    }
+    
     const r = hv ? R * 1.2 : hl ? R * 1.08 : R;
     const dim = hlNodesRef.current.size > 0 && !hl && !hv;
     const pulse = Math.sin(animFrame * 0.05 + (x || 0) * 0.02) * 0.15;
@@ -291,8 +312,17 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick }: Props
       const sc = getColor((sn as any).type);
       const tc = getColor((tn as any).type);
 
+      let opacity = dim ? 0.08 : hl ? 1 : 0.7;
+      let strokeW = hl ? 2.5 / gs : 1.5 / gs;
+
+      if (viewModeRef.current === 'intelligence') {
+        const conf = link.confidence_score ?? 0.5;
+        opacity = dim ? 0.08 : hl ? 1 : conf;
+        strokeW = (hl ? 2.5 : 1.5) * conf / gs;
+      }
+
       ctx.save();
-      ctx.globalAlpha = dim ? 0.08 : hl ? 1 : 0.7;
+      ctx.globalAlpha = opacity;
 
       // Edge line with gradient
       const grad = ctx.createLinearGradient(s.x, s.y, t.x, t.y);
@@ -303,7 +333,7 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick }: Props
       ctx.moveTo(s.x, s.y);
       ctx.lineTo(t.x, t.y);
       ctx.strokeStyle = grad;
-      ctx.lineWidth = hl ? 2.5 / gs : 1.5 / gs;
+      ctx.lineWidth = strokeW;
       ctx.shadowColor = sc;
       ctx.shadowBlur = hl ? 8 : 3;
       ctx.stroke();
@@ -403,6 +433,25 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick }: Props
 
   return (
     <div ref={containerRef} style={{ width: "100%", height: "100%", position: "relative" }}>
+      <div style={{ position: "absolute", top: 16, right: 16, zIndex: 10 }}>
+        <button
+          onClick={() => setViewMode((v) => (v === "standard" ? "intelligence" : "standard"))}
+          style={{
+            background: "rgba(6, 10, 24, 0.8)",
+            border: "1px solid " + (viewMode === "intelligence" ? "#a78bfa" : "#334155"),
+            color: viewMode === "intelligence" ? "#c4b5fd" : "#94a3b8",
+            padding: "6px 12px",
+            borderRadius: "4px",
+            fontSize: "12px",
+            fontWeight: 600,
+            cursor: "pointer",
+            transition: "all 0.2s",
+            boxShadow: viewMode === "intelligence" ? "0 0 10px rgba(167, 139, 250, 0.3)" : "none",
+          }}
+        >
+          {viewMode === "standard" ? "⚡ Enable Intelligence View" : "🎯 Standard View"}
+        </button>
+      </div>
       <ForceGraph2D
         ref={fgRef}
         graphData={graphData}

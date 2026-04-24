@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import StatusBar from "./components/StatusBar";
 import JarvisPanel from "./components/JarvisPanel";
 import GlobeView from "./components/GlobeView";
@@ -6,10 +6,47 @@ import GraphCanvas from "./components/GraphCanvas";
 import IntelPanel from "./components/IntelPanel";
 import PredictivePanel from "./components/PredictivePanel";
 import Legend from "./components/Legend";
+import { IntelligenceTimeline } from "./components/IntelligenceTimeline";
+import AlertTray from "./components/AlertTray";
+import { TemporalSlider } from "./components/TemporalSlider";
 import type { GraphPayload, NodeData } from "./types";
 import { sanitizeGraphData, mergeGraphData } from "./types";
 import { io } from "socket.io-client";
 import "../src/predictive.css";
+import "../src/alerts.css";
+
+const MediaGalleryItem = ({ node }: { node: any }) => {
+  const [wikiImage, setWikiImage] = useState<string | null>(null);
+  
+  useEffect(() => {
+    fetch(`/graph/entity/${encodeURIComponent(node.label || node.id)}`)
+      .then(r => r.json())
+      .then(w => {
+         if (w.thumbnail) setWikiImage(w.thumbnail);
+      })
+      .catch(() => {});
+  }, [node]);
+
+  const defaultAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(node.label || node.id)}&background=001100&color=00ff41&size=200&font-size=0.33&length=2`;
+  const fallbackSVG = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="%23001100"/><text x="50%" y="50%" font-family="monospace" font-size="20" fill="%2300ff41" dominant-baseline="middle" text-anchor="middle">INTEL</text></svg>';
+
+  return (
+    <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border)', padding: '12px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div style={{ width: '120px', height: '120px', marginBottom: '12px', overflow: 'hidden', borderRadius: '4px', border: '1px solid rgba(0, 255, 65, 0.3)' }}>
+        <img 
+          src={wikiImage || defaultAvatar} 
+          alt={node.label || node.id} 
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: 0.85, filter: 'contrast(1.2)' }} 
+          onError={(e) => { e.currentTarget.src = fallbackSVG; }}
+        />
+      </div>
+      <div style={{ fontSize: '11px', fontWeight: 'bold', color: 'var(--green)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', width: '100%' }}>
+        {node.label || node.id}
+      </div>
+      <div style={{ fontSize: '8px', color: 'var(--text-dim)' }}>{node.type}</div>
+    </div>
+  );
+};
 
 export default function App() {
   const [activeView, setActiveView] = useState<'globe' | 'graph'>('globe');
@@ -24,8 +61,27 @@ export default function App() {
   const [reEvalResult, setReEvalResult] = useState<any>(null);
   const [searchInput, setSearchInput] = useState('');
   const [isSearching, setIsSearching] = useState(false);
+  const [showSitRep, setShowSitRep] = useState(false);
+  const [showMediaGallery, setShowMediaGallery] = useState(false);
+  const [currentSnapshotId, setCurrentSnapshotId] = useState<string | undefined>();
+  const [showTelemetry, setShowTelemetry] = useState(true);
   const graphRef = useRef<any>(null);
   const aisEnabled = useRef(false);
+
+  const handleSnapshotSelect = useCallback(async (id: string) => {
+    setLoading(true);
+    setCurrentSnapshotId(id);
+    try {
+      const res = await fetch(`/api/temporal/graph/${id}`);
+      if (!res.ok) throw new Error("Failed to load snapshot");
+      const raw = await res.json();
+      setGraphData(sanitizeGraphData(raw));
+    } catch (e) {
+      setError("Failed to load historical snapshot: " + (e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   // Setup WebSocket for Live AIS Streaming
   import("react").then((react) => {
@@ -60,8 +116,19 @@ export default function App() {
         throw new Error(err.message || `Request failed: ${res.status}`);
       }
       const raw = await res.json();
-      setGraphData(sanitizeGraphData(raw));
+      const sanitized = sanitizeGraphData(raw);
+      setGraphData(sanitized);
       setActiveView('graph');
+
+      // Auto-create a snapshot for this intelligence query
+      fetch("/api/temporal/snapshot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          name: `Query: ${q.slice(0, 30)}...`, 
+          description: `Automatic snapshot for query: ${q}` 
+        }),
+      }).catch(() => {}); // Best effort
     } catch (e: unknown) {
       setError((e as Error).message);
     } finally {
@@ -144,8 +211,12 @@ export default function App() {
 
   return (
     <div className="dashboard">
-      {/* Top Status Bar */}
-      <StatusBar activeView={activeView} graphStats={graphStats} />
+      <StatusBar 
+        activeView={activeView} 
+        graphStats={graphStats} 
+        showTelemetry={showTelemetry}
+        onToggleTelemetry={() => setShowTelemetry(!showTelemetry)}
+      />
 
       {/* Main Content Area */}
       <div className="dashboard-body">
@@ -206,6 +277,13 @@ export default function App() {
                 </div>
 
                 <span className="gh-sep">·</span>
+                <button className="btn-predictive" onClick={() => setShowSitRep(true)}>
+                  📄 SITREP
+                </button>
+                <button className="btn-predictive" onClick={() => setShowMediaGallery(true)}>
+                  🖼️ MEDIA
+                </button>
+                <span className="gh-sep">·</span>
                 <button className="btn-predictive" onClick={() => {
                     // Synthesize an aggregate node representing the entire graph event
                     const aggregateNode = {
@@ -249,7 +327,62 @@ export default function App() {
 
           {error && <div className="error-box">⚠ {error}</div>}
           {activeView === 'graph' && graphData && <Legend />}
+          
+          {activeView === 'graph' && (
+            <TemporalSlider 
+              onSnapshotSelect={handleSnapshotSelect} 
+              currentSnapshotId={currentSnapshotId} 
+            />
+          )}
         </div>
+
+        {/* Telemetry Column: Live Event Log (60%) + Autonomous Alerts (40%) */}
+        {showTelemetry && (
+          <div className="telemetry-column" style={{ 
+            width: "320px", 
+            flexShrink: 0,
+            borderLeft: "1px solid var(--border)", 
+            borderRight: "1px solid var(--border)", 
+            background: "rgba(0, 5, 0, 0.4)", 
+            zIndex: 5, 
+            height: "100%", 
+            display: "flex",
+            flexDirection: "column",
+            animation: "panelSlideIn 0.3s ease-out"
+          }}>
+            <div style={{ flex: 0.6, overflow: "hidden", display: "flex", flexDirection: "column" }}>
+              <div className="telemetry-header" style={{ 
+                padding: "10px 16px", 
+                borderBottom: "1px solid var(--border)", 
+                fontSize: "9px", 
+                letterSpacing: "2px", 
+                color: "var(--text-dim)", 
+                fontWeight: "bold",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
+              }}>
+                <span>DASHBOARD</span>
+                <button 
+                  onClick={() => setShowTelemetry(false)}
+                  style={{ background: "none", border: "none", color: "var(--text-dim)", cursor: "pointer", fontSize: "12px" }}
+                >
+                  ✕
+                </button>
+              </div>
+              <div style={{ flex: 1, overflow: "hidden" }}>
+                <IntelligenceTimeline />
+              </div>
+            </div>
+            <div style={{ flex: 0.4, overflow: "hidden", display: "flex", flexDirection: "column", borderTop: "2px solid var(--border-strong)" }}>
+              <AlertTray
+                onExpandEntity={(entityId, entityName) => {
+                  handleExpand(entityId, entityName);
+                }}
+              />
+            </div>
+          </div>
+        )}
 
         {/* Intel Panel */}
         <IntelPanel
@@ -328,6 +461,69 @@ export default function App() {
               <button className="btn-outline mt-4" onClick={() => { setReEvalResult(null); handleReEvaluate(); }}>
                 RE-EVALUATE AGAIN (DEEPER)
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* SitRep Modal */}
+      {showSitRep && (
+        <div className="reeval-overlay" onClick={() => setShowSitRep(false)}>
+          <div className="reeval-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="reeval-header">
+              <h3>📄 SITUATION REPORT (SITREP)</h3>
+              <button className="ip-close" onClick={() => setShowSitRep(false)}>✕</button>
+            </div>
+            <div className="reeval-body">
+              <div className="result-section">
+                <h3>OVERVIEW</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-primary)', marginBottom: '10px' }}>
+                  <strong>Subject:</strong> {query || 'Current Geopolitical Scan'} <br />
+                  <strong>Generated:</strong> {new Date().toUTCString()} <br />
+                  <strong>Entities Tracked:</strong> {graphData?.nodes.length || 0} <br />
+                  <strong>Relations Established:</strong> {graphData?.edges.length || 0}
+                </p>
+                <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                  This report is an autonomous compilation of the current intelligence graph. 
+                  High-value targets and critical infrastructure have been mapped based on the latest available SIGINT and OSINT streams.
+                </p>
+              </div>
+              <div className="result-section mt-4">
+                <h3>KEY ENTITIES (TOP 5)</h3>
+                <ul>
+                  {graphData?.nodes.slice(0, 5).map(n => (
+                    <li key={n.id}><strong>{n.label || n.id}</strong> ({n.type})</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="result-section mt-4">
+                <h3>THREAT ASSESSMENT</h3>
+                <p style={{ fontSize: '11px', color: 'var(--amber)' }}>
+                  ⚠️ Preliminary analysis suggests elevated activity levels. Monitor closely.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Media Gallery Modal */}
+      {showMediaGallery && (
+        <div className="reeval-overlay" onClick={() => setShowMediaGallery(false)}>
+          <div className="reeval-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '800px', width: '90%' }}>
+            <div className="reeval-header">
+              <h3>🖼️ INTELLIGENCE MEDIA GALLERY</h3>
+              <button className="ip-close" onClick={() => setShowMediaGallery(false)}>✕</button>
+            </div>
+            <div className="reeval-body" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '16px' }}>
+              {graphData?.nodes.slice(0, 8).map((n) => (
+                <MediaGalleryItem key={n.id} node={n} />
+              ))}
+              {(!graphData || graphData.nodes.length === 0) && (
+                 <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--text-muted)', fontSize: '12px', padding: '40px' }}>
+                   No media assets found for the current intelligence view.
+                 </div>
+              )}
             </div>
           </div>
         </div>
