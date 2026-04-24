@@ -7,8 +7,11 @@ import { getColor } from "../types";
 interface Props {
   data: GraphPayload;
   onNodeClick: (node: NodeData) => void;
+<<<<<<< HEAD
   evolutionLevel?: number;
   isEvolutionActive?: boolean;
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 }
 
 let animFrame = 0;
@@ -32,7 +35,11 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   ctx.closePath();
 }
 
+<<<<<<< HEAD
 const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick, evolutionLevel = 1, isEvolutionActive = false }: Props, ref: any) {
+=======
+const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick }: Props, ref: any) {
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   const fgRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dims, setDims] = useState({ w: 800, h: 600 });
@@ -51,16 +58,22 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick, evoluti
   const hoverNodeRef = useRef(hoverNode);
   const viewModeRef = useRef(viewMode);
   const wikiCacheRef = useRef(wikiCache);
+<<<<<<< HEAD
   const evolutionLevelRef = useRef(evolutionLevel);
   const isEvolutionActiveRef = useRef(isEvolutionActive);
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   
   hlNodesRef.current = hlNodes;
   hlLinksRef.current = hlLinks;
   hoverNodeRef.current = hoverNode;
   viewModeRef.current = viewMode;
   wikiCacheRef.current = wikiCache;
+<<<<<<< HEAD
   evolutionLevelRef.current = evolutionLevel;
   isEvolutionActiveRef.current = isEvolutionActive;
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
   // Expose methods to parent for search
   useImperativeHandle(ref, () => ({
@@ -154,6 +167,16 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick, evoluti
     fg.d3Force('center').strength(0.03);
   }, [graphData]);
 
+<<<<<<< HEAD
+=======
+  // Force redraw when view mode changes
+  useEffect(() => {
+    if (fgRef.current) {
+      fgRef.current.d3ReheatSimulation();
+    }
+  }, [viewMode]);
+
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   // Wiki fetch
   const fetchWiki = useCallback((name: string) => {
     if (wikiCache[name]) return;
@@ -195,12 +218,16 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick, evoluti
     const pulse = Math.sin(animFrame * 0.05 + (x || 0) * 0.02) * 0.15;
 
     ctx.save();
+<<<<<<< HEAD
     
     let opacity = dim ? 0.18 : 1;
     if (isEvolutionActiveRef.current && node.metadata?.isNew) {
       opacity *= evolutionLevelRef.current;
     }
     ctx.globalAlpha = opacity;
+=======
+    ctx.globalAlpha = dim ? 0.18 : 1;
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
     // Glow aura
     const glow = ctx.createRadialGradient(x, y, r * 0.5, x, y, r * 3);
@@ -299,7 +326,20 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick, evoluti
     ctx.restore();
   }, []);
 
+<<<<<<< HEAD
 
+=======
+  // ═══ HITBOX — large invisible circle for EVERY node ═══
+  const nodePointerAreaPaint = useCallback((node: any, color: string, ctx: CanvasRenderingContext2D) => {
+    const x = node.x;
+    const y = node.y;
+    if (x === undefined || y === undefined) return;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 40, 0, 2 * Math.PI, false);
+    ctx.fill();
+  }, []);
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
   // ═══ LINK RENDERING — uses safe roundedRect polyfill ═══
   const linkCanvasObject = useCallback((link: any, ctx: CanvasRenderingContext2D, gs: number) => {
@@ -323,10 +363,13 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick, evoluti
         strokeW = (hl ? 2.5 : 1.5) * conf / gs;
       }
 
+<<<<<<< HEAD
       if (isEvolutionActiveRef.current && link.metadata?.isNew) {
         opacity *= evolutionLevelRef.current;
       }
 
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
       ctx.save();
       ctx.globalAlpha = opacity;
 
@@ -474,11 +517,18 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick, evoluti
         enableNodeDrag={true}
         enableZoomInteraction={true}
         enablePanInteraction={true}
+<<<<<<< HEAD
         nodeRelSize={12}
         nodeCanvasObject={nodeCanvasObject}
         nodeCanvasObjectMode={NODE_MODE}
         linkCanvasObject={linkCanvasObject}
         linkCanvasObjectMode={NODE_MODE}
+=======
+        nodeCanvasObject={nodeCanvasObject}
+        nodeCanvasObjectMode={NODE_MODE}
+        nodePointerAreaPaint={nodePointerAreaPaint}
+        linkCanvasObject={linkCanvasObject}
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
         linkDirectionalArrowLength={0}
         onNodeHover={handleNodeHover}
         onNodeClick={handleNodeClick}

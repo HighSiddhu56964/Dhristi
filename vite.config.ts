@@ -11,6 +11,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
+<<<<<<< HEAD
       "/api": "http://localhost:3000",
       "/graph": "http://localhost:3000",
       "/health": "http://localhost:3000",
@@ -18,6 +19,10 @@ export default defineConfig({
         target: "http://localhost:3000",
         ws: true,
       },
+=======
+      "/graph": "http://localhost:3000",
+      "/health": "http://localhost:3000",
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
     },
   },
 });

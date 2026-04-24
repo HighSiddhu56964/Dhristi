@@ -9,8 +9,13 @@ interface Message {
 
 interface JarvisPanelProps {
   onQuery: (query: string) => void;
+<<<<<<< HEAD
   onSwitchView: (view: 'globe' | 'india' | 'graph') => void;
   activeView: 'globe' | 'india' | 'graph';
+=======
+  onSwitchView: (view: 'globe' | 'graph') => void;
+  activeView: 'globe' | 'graph';
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   loading: boolean;
   graphStats: { nodes: number; edges: number } | null;
 }
@@ -47,8 +52,11 @@ export default function JarvisPanel({ onQuery, onSwitchView, activeView, loading
   const handleQuickAction = (action: string) => {
     if (action === 'globe') {
       onSwitchView('globe');
+<<<<<<< HEAD
     } else if (action === 'india') {
       onSwitchView('india');
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
     } else if (action === 'graph') {
       onSwitchView('graph');
     } else {
@@ -58,11 +66,15 @@ export default function JarvisPanel({ onQuery, onSwitchView, activeView, loading
 
   const quickActions = [
     { label: 'GLOBE VIEW', action: 'globe', icon: '◉' },
+<<<<<<< HEAD
     { label: 'INDIA VIEW', action: 'india', icon: '🇮🇳' },
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
     { label: 'GRAPH VIEW', action: 'graph', icon: '◈' },
   ];
 
   const exampleQueries = [
+<<<<<<< HEAD
     'India LPG supply chain',
     'Strait of Hormuz geopolitics',
     'India transportation logistics'
@@ -74,6 +86,28 @@ export default function JarvisPanel({ onQuery, onSwitchView, activeView, loading
         <div className="jarvis-title">
           <span className="jarvis-pulse" />
           <h3>{activeView === 'india' ? 'DRISHTI' : 'VISHWA'}</h3>
+=======
+'India LPG supply chain',
+'Strait of Hormuz geopolitics',
+'India fuel price inflation',
+'India transportation logistics',
+'Energy diversification India',
+'Maritime security Indian Ocean',
+'India economic stability risks',
+'Global supply chain disruption',
+'India strategic oil reserves',
+'Public policy fuel subsidies India',
+'India household energy impact',
+'India import dependency analysis'
+  ];
+
+  return (
+    <div className="jarvis-panel">
+      <div className="jarvis-header">
+        <div className="jarvis-title">
+          <span className="jarvis-pulse" />
+          <h3>JARVIS</h3>
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
           <span className="jarvis-badge">AI</span>
         </div>
         <span className="jarvis-status">

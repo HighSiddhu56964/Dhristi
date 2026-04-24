@@ -8,6 +8,7 @@
 
 import OpenAI from "openai";
 import { z } from "zod";
+<<<<<<< HEAD
 import type { KnowledgeGraph } from "../types/graph.ts";
 import { deduplicateGraph } from "../utils/normalize.ts";
 import { logEvent } from "./eventService.ts";
@@ -15,6 +16,11 @@ import { logEvent } from "./eventService.ts";
 // Simple in-memory cache to prevent redundant heavy Groq extractions
 const extractionCache = new Map<string, KnowledgeGraph>();
 const CACHE_MAX_ENTRIES = 50;
+=======
+import type { KnowledgeGraph } from "../types/graph.js";
+import { deduplicateGraph } from "../utils/normalize.js";
+import { logEvent } from "./eventService.js";
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
 let openaiClient: OpenAI | null = null;
 function getOpenAI() {
@@ -58,16 +64,27 @@ const GraphSchema = z.object({
 
 // ─── Extraction Prompt ───────────────────────────────────────────────────────
 
+<<<<<<< HEAD
 const EXTRACTION_SYSTEM_PROMPT = `You are a geopolitical intelligence analyst. Extract a COMPREHENSIVE knowledge graph from the provided text. You must return a MINIMUM of 12 nodes and MINIMUM of 18 edges. Do not be conservative — extract every meaningful entity.
 
 Node types to extract exhaustively: COUNTRY, PERSON (leaders, generals, diplomats, officials), ORGANIZATION (military, UN bodies, alliances, NGOs, oil cartels, banks), LOCATION (cities, straits, bases, borders, regions), EVENT (battles, sanctions, treaties, summits, attacks), CONCEPT (sanctions, nuclear deal, oil embargo, ceasefire), RESOURCE (oil, gas, weapons systems, uranium).
+=======
+const EXTRACTION_SYSTEM_PROMPT = `You are a geopolitical intelligence analyst. Extract a COMPREHENSIVE knowledge graph from the provided text. You must return a MINIMUM of 25 nodes and MINIMUM of 30 edges. Do not be conservative — extract every meaningful entity.
+
+Node types to extract exhaustively: COUNTRY, PERSON (leaders, generals, diplomats, officials), ORGANIZATION (military, UN bodies, alliances, NGOs, oil cartels, banks), SCHEME (Government programs, welfare initiatives, social projects), LOCATION (cities, straits, bases, borders, regions), EVENT (battles, sanctions, treaties, summits, attacks), CONCEPT (sanctions, nuclear deal, oil embargo, ceasefire), RESOURCE (oil, gas, weapons systems, uranium).
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
 For every node extract:
 - "id": snake_case unique identifier
 - "label": display name
 - "type": from the above list
+<<<<<<< HEAD
 - "properties.description": 2 sentences of factual context
 - "properties.category": one of: geopolitics, trade, economy, organization, event, resource, infrastructure, military, technology
+=======
+- "properties.description": 1-2 concise, high-impact sentences (max 40 words)
+- "properties.category": one of: geopolitics, trade, economy, organization, scheme, event, resource, infrastructure, military, technology
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 - "properties": Include extensive quantitative data (e.g. population, GDP, founding_year, casualty_count) and other specific attributes based on Node type.
 - "properties.importance": A STRICT FLOAT BETWEEN 0.0 AND 1.0 representing global significance/impact. YOU MUST CALCULATE THIS FOR EVERY NODE.
 
@@ -98,10 +115,19 @@ Never use vague relationship types like RELATED_TO or CONNECTED_TO. Every edge m
 
 Rule 6 — Node properties must be data-rich.
 Every node must carry real quantitative data in its properties wherever it exists. 
+<<<<<<< HEAD
 - COUNTRY: Must include population, GDP, GDP change, primary exports with dollar values, etc.
 - PERSON: Must include role, age, years in power, net worth (if known), legal/sanctions status.
 - ORGANIZATION: Must include founding year, member count, annual budget, primary mandate.
 - EVENT: Must include exact date, location, casualty count, financial cost, direct consequences.
+=======
+- COUNTRY: Must include Nominal GDP ($), Inflation Rate (%), Local Currency Value (vs USD), Primary Exports, and Military Expenditure.
+- RESOURCE: Must include Market Price (per Unit), Global Daily Production (Volume), and Top Producing Countries.
+- SCHEME: Must include Annual Budget Allocation, Current Beneficiaries, and Implementation Year.
+- PERSON: Must include Current Role, Estimated Net Worth ($), and Key Influence Area.
+- ORGANIZATION: Must include Founding Year, Annual Budget ($), and Total Member Count.
+- EVENT: Must include Exact Date, Location, Total Financial Impact ($), and Total People Affected.
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 Empty properties mean an empty intel panel.
 
 FINAL VERIFICATION:
@@ -125,6 +151,7 @@ Return ONLY a valid JSON object with keys "nodes" and "edges". No markdown, no e
 export async function generateKnowledgeGraph(
   text: string
 ): Promise<KnowledgeGraph> {
+<<<<<<< HEAD
   const cacheKey = text.substring(0, 1000); // Use a prefix as key
   if (extractionCache.has(cacheKey)) {
     console.log("[GraphExtractor] Returning cached extraction results");
@@ -204,6 +231,73 @@ export async function generateKnowledgeGraph(
     throw err;
   }
 
+=======
+  const response = await getOpenAI().chat.completions.create({
+    model: "meta-llama/llama-4-scout-17b-16e-instruct",
+    temperature: 0.2,
+    max_tokens: 4096,
+    response_format: { type: "json_object" },
+    messages: [
+      { role: "system", content: EXTRACTION_SYSTEM_PROMPT },
+      {
+        role: "user",
+        content: `Extract a comprehensive knowledge graph from the following briefing:\n\n${text}`,
+      },
+    ],
+  });
+
+  const raw = response.choices[0]?.message?.content;
+  if (!raw) {
+    throw new Error("OpenAI returned an empty graph extraction response.");
+  }
+
+  // Parse and validate
+  let parsed: unknown;
+  try {
+    // Strip markdown code blocks if the model wrapped the JSON
+    let cleanRaw = raw.trim();
+    if (cleanRaw.startsWith("```json")) {
+      cleanRaw = cleanRaw.replace(/^```json/, "").replace(/```$/, "").trim();
+    } else if (cleanRaw.startsWith("```")) {
+      cleanRaw = cleanRaw.replace(/^```/, "").replace(/```$/, "").trim();
+    }
+    parsed = JSON.parse(cleanRaw);
+  } catch {
+    throw new Error(
+      `Failed to parse OpenAI graph response as JSON: ${raw.slice(0, 200)}...`
+    );
+  }
+
+  const validated = GraphSchema.parse(parsed);
+
+  // ─── Post-processing: connect orphan nodes ──────────────────────────
+  const connectedNodeIds = new Set<string>();
+  validated.edges.forEach((e: any) => {
+    connectedNodeIds.add(e.source);
+    connectedNodeIds.add(e.target);
+  });
+  const orphanNodes = validated.nodes.filter((n: any) => !connectedNodeIds.has(n.id));
+  if (orphanNodes.length > 0 && validated.nodes.length > 1) {
+    orphanNodes.forEach((orphan: any) => {
+      const target = validated.nodes.find((n: any) => n.id !== orphan.id && connectedNodeIds.has(n.id));
+      if (target) {
+        validated.edges.push({
+          source: orphan.id,
+          target: target.id,
+          relationship: 'RELATED_TO',
+          weight: 0.3,
+          description: `${orphan.label} is related to ${target.label}`,
+        });
+        connectedNodeIds.add(orphan.id);
+      }
+    });
+    console.log(`[GraphExtractor] Connected ${orphanNodes.length} orphan node(s)`);
+  }
+
+  // Deduplicate and normalize
+  const graph = deduplicateGraph(validated as KnowledgeGraph);
+
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   // ─── Step 2.2: Log Events ───────────────────────────────────────────
   for (const node of graph.nodes) {
     const importance = (node as any).importance || 0.5;
@@ -235,6 +329,7 @@ export async function generateKnowledgeGraph(
     `[GraphExtractor] Extracted ${graph.nodes.length} nodes, ${graph.edges.length} edges`
   );
 
+<<<<<<< HEAD
   // Cache the result
   if (extractionCache.size >= CACHE_MAX_ENTRIES) {
     const firstKey = extractionCache.keys().next().value;
@@ -242,5 +337,7 @@ export async function generateKnowledgeGraph(
   }
   extractionCache.set(cacheKey, graph);
 
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   return graph;
 }

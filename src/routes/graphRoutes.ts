@@ -7,6 +7,7 @@
 
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
+<<<<<<< HEAD
 import { fetchContextData } from "../services/contextService.ts";
 import { generateKnowledgeGraph } from "../services/graphExtractor.js";
 import { saveGraphToNeo4j, getGraphSnapshot, getNeo4jSession } from "../services/neo4jService.ts";
@@ -14,6 +15,15 @@ import { fetchEntityInfo } from "../services/wikiService.ts";
 import { normalizeGraph } from "../utils/graphNormalizer.ts";
 import { analyzeGraphPredictively } from "../services/predictiveService.ts";
 import { getAlgorithmResults } from "../services/graphAlgorithmService.ts";
+=======
+import { fetchContextData } from "../services/contextService.js";
+import { generateKnowledgeGraph } from "../services/graphExtractor.js";
+import { saveGraphToNeo4j, getGraphSnapshot, getNeo4jSession } from "../services/neo4jService.js";
+import { fetchEntityInfo } from "../services/wikiService.js";
+import { normalizeGraph } from "../utils/graphNormalizer.js";
+import { analyzeGraphPredictively } from "../services/predictiveService.js";
+import { getAlgorithmResults } from "../services/graphAlgorithmService.js";
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
 const router = Router();
 
@@ -266,7 +276,11 @@ router.post("/node-details", async (req: Request, res: Response): Promise<void> 
     });
 
     const response = await openai.chat.completions.create({
+<<<<<<< HEAD
       model: "llama-3.3-70b-versatile",
+=======
+      model: "meta-llama/llama-4-scout-17b-16e-instruct",
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
       temperature: 0.3,
       max_tokens: 3000,
       response_format: { type: "json_object" },
@@ -462,7 +476,11 @@ CRITICAL RULES:
     });
 
     const response = await openai.chat.completions.create({
+<<<<<<< HEAD
       model: "llama-3.3-70b-versatile",
+=======
+      model: "meta-llama/llama-4-scout-17b-16e-instruct",
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
       temperature: 0.4,
       max_tokens: 6000,
       response_format: { type: "json_object" },

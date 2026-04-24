@@ -1,9 +1,17 @@
 import { useState, useEffect } from 'react';
 import { parseTLEs } from './utils/tleParser';
 
+<<<<<<< HEAD
 const CELESTRAK_STATIONS = "/api/orbital/tle?group=stations";
 const CELESTRAK_ACTIVE = "/api/orbital/tle?group=active";
 const CELESTRAK_MILITARY = "/api/orbital/tle?group=military";
+=======
+const CORS_PROXY = "https://api.allorigins.win/raw?url=";
+const PROXY = "https://corsproxy.io/?";
+const CELESTRAK_STATIONS = `${PROXY}${encodeURIComponent("https://celestrak.org/NORAD/elements/gp.php?GROUP=stations&FORMAT=tle")}`;
+const CELESTRAK_ACTIVE = `${PROXY}${encodeURIComponent("https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle")}`;
+const CELESTRAK_MILITARY = `${PROXY}${encodeURIComponent("https://celestrak.org/NORAD/elements/gp.php?GROUP=military&FORMAT=tle")}`;
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
 export function useOrbitalEngine() {
   const [satellites, setSatellites] = useState([]);

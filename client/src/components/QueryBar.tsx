@@ -4,7 +4,10 @@ const EXAMPLES = [
   { label: "Iran-Israel & Oil", query: "Impact of Iran-Israel conflict on global oil trade and economy" },
   { label: "NVIDIA & AI Chips", query: "How does NVIDIA monopoly affect global AI chip supply chain" },
   { label: "Russia-Ukraine", query: "Russia Ukraine war impact on European energy and NATO strategy" },
+<<<<<<< HEAD
   { label: "Hormuz Geopolitics", query: "Strait of Hormuz geopolitics and global energy security impact" },
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 ];
 
 interface Props { onSubmit: (query: string) => void; }

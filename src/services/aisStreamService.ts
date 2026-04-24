@@ -29,6 +29,7 @@ export function initAisStream(socketIo: SocketIOServer) {
   setTimeout(connectToAis, 2000);
 }
 
+<<<<<<< HEAD
 export function getActiveShips() {
   return Array.from(activeShips.values());
 }
@@ -37,6 +38,12 @@ function connectToAis() {
   if (!process.env.AIS_API_KEY) {
     console.warn("[AIS] ⚠️ No process.env.AIS_API_KEY found, AIS Stream will wait for key.");
     // We'll still connect if the user adds it later and restarts. Actually I'll use a hardcoded key from their example if they provided one, but they didn't. They provided aviationstack key, not AIS key. Wait, they wrote: { "APIKey": process.env.AIS_API_KEY,...}. I will use what's in env.
+=======
+function connectToAis() {
+  if (!process.env.AIS_API_KEY || process.env.AIS_API_KEY.trim() === '') {
+    console.warn("[AIS] ⚠️ No process.env.AIS_API_KEY found. AIS Stream disabled to prevent connection loops.");
+    return; // Halt connection to stop the endless disconnect/reconnect loop
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   }
 
   console.log("[AIS] Connecting to wss://stream.aisstream.io/v0/stream...");

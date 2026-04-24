@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { useState, useCallback, useRef, useEffect, lazy, Suspense } from "react";
+=======
+import { useState, useCallback, useRef, useEffect } from "react";
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 import StatusBar from "./components/StatusBar";
 import JarvisPanel from "./components/JarvisPanel";
 import GlobeView from "./components/GlobeView";
@@ -15,9 +19,12 @@ import { io } from "socket.io-client";
 import "../src/predictive.css";
 import "../src/alerts.css";
 
+<<<<<<< HEAD
 // Lazy load the India map to avoid loading Leaflet on every page
 const IndiaMapView = lazy(() => import("./components/india/IndiaMapView"));
 
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 const MediaGalleryItem = ({ node }: { node: any }) => {
   const [wikiImage, setWikiImage] = useState<string | null>(null);
   
@@ -52,7 +59,11 @@ const MediaGalleryItem = ({ node }: { node: any }) => {
 };
 
 export default function App() {
+<<<<<<< HEAD
   const [activeView, setActiveView] = useState<'globe' | 'india' | 'graph'>('globe');
+=======
+  const [activeView, setActiveView] = useState<'globe' | 'graph'>('globe');
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   const [graphData, setGraphData] = useState<GraphPayload | null>(null);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(false);
@@ -68,8 +79,11 @@ export default function App() {
   const [showMediaGallery, setShowMediaGallery] = useState(false);
   const [currentSnapshotId, setCurrentSnapshotId] = useState<string | undefined>();
   const [showTelemetry, setShowTelemetry] = useState(true);
+<<<<<<< HEAD
   const [evolutionLevel, setEvolutionLevel] = useState(1);
   const [isEvolutionActive, setIsEvolutionActive] = useState(false);
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   const graphRef = useRef<any>(null);
   const aisEnabled = useRef(false);
 
@@ -177,7 +191,11 @@ export default function App() {
     });
   }, []);
 
+<<<<<<< HEAD
   const handleSwitchView = useCallback((view: 'globe' | 'india' | 'graph') => {
+=======
+  const handleSwitchView = useCallback((view: 'globe' | 'graph') => {
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
     if (view === 'graph' && !graphData) return;
     setActiveView(view);
   }, [graphData]);
@@ -204,6 +222,7 @@ export default function App() {
 
   const handleApplyReEval = useCallback(() => {
     if (!reEvalResult?.newNodes || !reEvalResult?.newEdges) return;
+<<<<<<< HEAD
     
     // Tag new nodes and edges
     const taggedNodes = (reEvalResult.newNodes || []).map((n: any) => ({
@@ -238,6 +257,13 @@ export default function App() {
       }, 50);
     }, 500);
 
+=======
+    setGraphData(prev => {
+      if (!prev) return prev;
+      const incoming: GraphPayload = { nodes: reEvalResult.newNodes, edges: reEvalResult.newEdges, meta: prev.meta };
+      return mergeGraphData(prev, incoming);
+    });
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
     setReEvalResult(null);
   }, [reEvalResult]);
 
@@ -250,7 +276,10 @@ export default function App() {
         graphStats={graphStats} 
         showTelemetry={showTelemetry}
         onToggleTelemetry={() => setShowTelemetry(!showTelemetry)}
+<<<<<<< HEAD
         onSwitchView={handleSwitchView}
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
       />
 
       {/* Main Content Area */}
@@ -344,6 +373,7 @@ export default function App() {
 
           <div className="viewport-content">
             {activeView === 'globe' && <GlobeView />}
+<<<<<<< HEAD
             {activeView === 'india' && (
               <Suspense fallback={
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', background: '#0a0500' }}>
@@ -383,6 +413,11 @@ export default function App() {
                     </div>
                   </div>
                 )}
+=======
+            {activeView === 'graph' && graphData && (
+              <div className="graph-container">
+                <GraphCanvas ref={graphRef} data={graphData} onNodeClick={handleNodeClick} />
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
               </div>
             )}
           </div>
@@ -497,9 +532,17 @@ export default function App() {
                 <div className="result-section">
                   <h3>DEEP INTELLIGENCE FINDINGS</h3>
                   <ul>
+<<<<<<< HEAD
                     {reEvalResult.deepInsights.map((item: string, i: number) => (
                       <li key={i}>{item}</li>
                     ))}
+=======
+                    {Array.isArray(reEvalResult.deepInsights) 
+                      ? reEvalResult.deepInsights.map((item: any, i: number) => (
+                          <li key={i}>{typeof item === 'object' ? JSON.stringify(item) : String(item)}</li>
+                        ))
+                      : <li>{typeof reEvalResult.deepInsights === 'object' ? JSON.stringify(reEvalResult.deepInsights) : String(reEvalResult.deepInsights)}</li>}
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
                   </ul>
                 </div>
               )}
@@ -507,9 +550,17 @@ export default function App() {
                 <div className="result-section">
                   <h3>THREAT ASSESSMENT</h3>
                   <ul>
+<<<<<<< HEAD
                     {reEvalResult.threatAssessment.map((item: string, i: number) => (
                       <li key={i}>{item}</li>
                     ))}
+=======
+                    {Array.isArray(reEvalResult.threatAssessment)
+                      ? reEvalResult.threatAssessment.map((item: any, i: number) => (
+                          <li key={i}>{typeof item === 'object' ? JSON.stringify(item) : String(item)}</li>
+                        ))
+                      : <li>{typeof reEvalResult.threatAssessment === 'object' ? JSON.stringify(reEvalResult.threatAssessment) : String(reEvalResult.threatAssessment)}</li>}
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
                   </ul>
                 </div>
               )}

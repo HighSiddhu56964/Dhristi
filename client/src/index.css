@@ -779,6 +779,7 @@ body::after {
   .sb-label, .sb-center { display: none; }
   .reeval-overlay { right: 0; }
 }
+<<<<<<< HEAD
 
 /* ══════════════════════════════════════════════════════════════════════
    EVOLUTION SLIDER
@@ -1219,3 +1220,5 @@ body::after {
   padding: 20px;
   letter-spacing: 1px;
 }
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0

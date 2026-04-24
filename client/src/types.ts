@@ -9,7 +9,10 @@ export interface NodeData {
   y?: number;
   importance?: number;
   community_id?: number;
+<<<<<<< HEAD
   metadata?: { isNew?: boolean; [key: string]: any };
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 }
 
 export interface EdgeData {
@@ -19,7 +22,10 @@ export interface EdgeData {
   weight: number;
   description: string;
   confidence_score?: number;
+<<<<<<< HEAD
   metadata?: { isNew?: boolean; [key: string]: any };
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 }
 
 export interface GraphPayload {

@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 
+<<<<<<< HEAD
 const MARITIME_API = '/api/maritime';
+=======
+const MARITIME_API = 'http://localhost:4000/api/maritime';
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
 export function useMaritimeEngine() {
   const [ships, setShips] = useState([]);

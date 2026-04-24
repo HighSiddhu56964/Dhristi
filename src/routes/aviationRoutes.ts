@@ -22,11 +22,15 @@ router.get("/flights", async (_req: Request, res: Response): Promise<void> => {
     console.log("[Aviation] Fetching live flights from OpenSky Network...");
 
     const url = `https://opensky-network.org/api/states/all`;
+<<<<<<< HEAD
     const response = await fetch(url, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
       }
     });
+=======
+    const response = await fetch(url);
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
     if (!response.ok) {
       if (response.status === 429 && flightCache) {

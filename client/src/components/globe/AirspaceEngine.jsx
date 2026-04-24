@@ -1,8 +1,13 @@
 import { useState, useEffect } from 'react';
 
+<<<<<<< HEAD
 const AVIATION_API = '/api/aviation/flights';
 
 // Military detection helpers
+=======
+const OPENSKY_API = 'https://opensky-network.org/api/states/all';
+
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 const MILITARY_CALLSIGNS = ['RCH', 'QID', 'BART', 'TEST', 'NAVY', 'AF', 'HOUND', 'RRR', 'CV', 'CNV', 'PAT', 'SPAR'];
 const HIGH_VALUE_CALLSIGNS = ['AF1', 'SAM', 'EXEC', 'C17', 'C130', 'B52'];
 
@@ -28,6 +33,7 @@ export function useAirspaceEngine() {
 
     const fetchFlights = async () => {
       try {
+<<<<<<< HEAD
         const response = await fetch(AVIATION_API);
         if (!response.ok) {
           throw new Error(`Aviation Proxy Error: ${response.status}`);
@@ -38,6 +44,51 @@ export function useAirspaceEngine() {
         const liveFlights = data.flights || [];
         
         setFlights(liveFlights);
+=======
+        const response = await fetch(OPENSKY_API);
+        if (!response.ok) {
+          throw new Error(`OpenSky API Error: ${response.status}`);
+        }
+        const data = await response.json();
+        
+        // Parse OpenSky massive array
+        const parsedFlights = [];
+        const states = data.states || [];
+        
+        // We will process a random subset or up to 2000 flights to ensure high performance
+        // and prioritize ones with valid coordinates
+        let limit = 2000;
+        for (let i = 0; i < states.length; i++) {
+          const state = states[i];
+          const icao24 = state[0];
+          const callsign = state[1];
+          const originCountry = state[2];
+          const longitude = state[5];
+          const latitude = state[6];
+          const altitude = state[7] || state[13]; // baro or geo
+          const onGround = state[8];
+          const velocity = state[9];
+          const trueTrack = state[10];
+          
+          if (longitude !== null && latitude !== null && !onGround && altitude > 0) {
+             parsedFlights.push({
+               id: icao24,
+               name: callsign ? callsign.trim() : originCountry,
+               latitude,
+               longitude,
+               altitude, // in meters
+               velocity, // in m/s
+               heading: trueTrack || 0,
+               type: determineAircraftType(callsign),
+               origin: originCountry
+             });
+             limit--;
+             if (limit <= 0) break;
+          }
+        }
+        
+        setFlights(parsedFlights);
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
         setLoading(false);
       } catch (e) {
         console.error("Failed to fetch airspace data:", e);

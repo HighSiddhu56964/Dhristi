@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { useState, useMemo, useEffect, useCallback } from 'react';
+=======
+import { useState, useMemo, useEffect } from 'react';
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 import { Canvas } from '@react-three/fiber';
 // @ts-ignore
 import { GlobeRenderer } from './globe/GlobeRenderer';
@@ -14,14 +18,20 @@ import { useOrbitalEngine } from './globe/OrbitalEngine';
 import { useAirspaceEngine } from './globe/AirspaceEngine';
 // @ts-ignore
 import { useMaritimeEngine } from './globe/MaritimeEngine';
+<<<<<<< HEAD
 import Interactive2DMap from './Interactive2DMap';
 import CountryIntelPanel from './CountryIntelPanel';
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
 export default function GlobeView() {
   const [activeDomain, setActiveDomain] = useState('ALL');
   const [globeMode, setGlobeMode] = useState('REALISTIC');
   const [mapProjection, setMapProjection] = useState('3D');
+<<<<<<< HEAD
   const [selectedCountry, setSelectedCountry] = useState<{ code: string; name: string } | null>(null);
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
 
   const { satellites, loading: orbitLoading } = useOrbitalEngine();
   const { flights, loading: flightsLoading } = useAirspaceEngine();
@@ -53,6 +63,10 @@ export default function GlobeView() {
   // Merge aviation data with engine flights when in AIRSPACE/ALL
   const mergedFlights = useMemo(() => {
     const engineFlights = flights || [];
+<<<<<<< HEAD
+=======
+    // The backend now formats OpenSky data as flat objects that match the engine's structure
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
     const avFlights = aviationFlights.map((f: any) => ({
       id: f.id,
       name: f.name || 'Unknown',
@@ -61,10 +75,15 @@ export default function GlobeView() {
       altitude: f.altitude !== undefined ? `${f.altitude}m` : 'N/A',
       velocity: f.velocity || 0,
       heading: f.heading || 0,
+<<<<<<< HEAD
+=======
+      // Default to the type the backend assigns or fallback
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
       type: f.type || 'CIVILIAN',
       source: f.source || 'opensky',
       departure: f.departure || 'Unknown',
       arrival: f.arrival || 'Unknown',
+<<<<<<< HEAD
       _rawAltitude: f.altitude || 0
     })).filter((f: any) => f.latitude && f.longitude);
     
@@ -72,6 +91,19 @@ export default function GlobeView() {
        if (typeof f.altitude === 'string' && f._rawAltitude !== undefined) {
            f.altitudeStr = f.altitude;
            f.altitude = f._rawAltitude;
+=======
+      // Store raw numerical altitude on root for 3D positioning mapping in FlightSwarm
+      _rawAltitude: f.altitude || 0
+    })).filter((f: any) => f.latitude && f.longitude);
+    
+    // We adjust the `altitude` property so `FlightSwarm`'s 3D positioning works correctly
+    // FlightSwarm maps altitude directly via `flight.altitude` in its coordinate functions.
+    // The string format '123m' breaks Three.js coordinate mapping, so we pass raw numerical values and format visually on Select
+    return [...engineFlights, ...avFlights].map(f => {
+       if (typeof f.altitude === 'string' && f._rawAltitude !== undefined) {
+           f.altitudeStr = f.altitude; // Keep string for UI if needed
+           f.altitude = f._rawAltitude; // Revert to numeric for ThreeJS projection
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
        }
        return f;
     });
@@ -100,6 +132,7 @@ export default function GlobeView() {
     : activeDomain === 'AIRSPACE' ? (flightsLoading || aviationLoading)
     : vesselsLoading;
 
+<<<<<<< HEAD
   const handleSelectCountry = useCallback((code: string, name: string) => {
     setSelectedCountry({ code, name });
   }, []);
@@ -115,6 +148,8 @@ export default function GlobeView() {
 
   const is2D = mapProjection === '2D';
 
+=======
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   return (
     <div className="globe-view">
       {/* Globe HUD Controls */}
@@ -147,12 +182,21 @@ export default function GlobeView() {
       <div className="globe-controls">
         <div className="render-modes">
           <button
+<<<<<<< HEAD
             onClick={() => setMapProjection(is2D ? '3D' : '2D')}
             className={`mode-btn ${is2D ? 'active-green' : ''}`}
           >
             {is2D ? '2D' : '3D'}
           </button>
           {!is2D && ['TACTICAL', 'REALISTIC', 'THERMAL'].map(mode => (
+=======
+            onClick={() => setMapProjection(mapProjection === '3D' ? '2D' : '3D')}
+            className={`mode-btn ${mapProjection === '2D' ? 'active-green' : ''}`}
+          >
+            {mapProjection === '2D' ? 'FLAT' : 'SPHERE'}
+          </button>
+          {['TACTICAL', 'REALISTIC', 'THERMAL'].map(mode => (
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
             <button
               key={mode}
               onClick={() => setGlobeMode(mode)}
@@ -162,6 +206,7 @@ export default function GlobeView() {
             </button>
           ))}
         </div>
+<<<<<<< HEAD
         {!is2D && (
           <div className="time-control">
             <span className="time-label">T-SCALE: {timeScale}x</span>
@@ -273,6 +318,92 @@ export default function GlobeView() {
           </Canvas>
         </>
       )}
+=======
+        <div className="time-control">
+          <span className="time-label">T-SCALE: {timeScale}x</span>
+          <input
+            type="range"
+            min="1"
+            max="5000"
+            value={timeScale}
+            onChange={(e) => setTimeScale(parseInt(e.target.value))}
+          />
+        </div>
+      </div>
+
+      {/* Target Info Panel */}
+      {selectedData && (
+        <div className="target-panel">
+          <div className="target-header">
+            <span className="target-icon">⊕</span>
+            <span className="target-name">{selectedData.name || 'UNKNOWN'}</span>
+            <span className={`target-type type-${(selectedData.type || '').toLowerCase()}`}>{selectedData.type}</span>
+          </div>
+          <div className="target-grid">
+            <span className="tg-label">LAT</span><span className="tg-val">{selectedData.latitude}°</span>
+            <span className="tg-label">LON</span><span className="tg-val">{selectedData.longitude}°</span>
+            <span className="tg-label">VEL</span><span className="tg-val">{selectedData.velocity} m/s</span>
+            <span className="tg-label">ALT</span><span className="tg-val">{selectedData.altitude}</span>
+            {selectedData.departure && (
+              <><span className="tg-label">DEP</span><span className="tg-val">{selectedData.departure}</span></>
+            )}
+            {selectedData.arrival && (
+              <><span className="tg-label">ARR</span><span className="tg-val">{selectedData.arrival}</span></>
+            )}
+            {selectedData.source === 'aviationstack' && (
+              <><span className="tg-label">SRC</span><span className="tg-val">AVIATIONSTACK</span></>
+            )}
+            {selectedData.source === 'opensky' && (
+              <><span className="tg-label">SRC</span><span className="tg-val">OPENSKY</span></>
+            )}
+          </div>
+        </div>
+      )}
+
+      {currentLoading && (
+        <div className="globe-loading">
+          <div className="spinner-sm" />
+          <span>ACQUIRING {activeDomain} TELEMETRY...</span>
+        </div>
+      )}
+
+      {/* 3D Canvas */}
+      <Canvas camera={{ position: [0, 0, 5], fov: 45 }} className="globe-canvas">
+        <color attach="background" args={['#000800']} />
+        <GlobeRenderer mode={globeMode} is2D={mapProjection === '2D'} />
+
+        {/* ORBITAL — show in ORBITAL or ALL */}
+        {!orbitLoading && (activeDomain === 'ORBITAL' || activeDomain === 'ALL') && (
+          <SatelliteSwarm
+            satellites={activeDomain === 'ALL' ? satellites : filteredData}
+            timeScale={timeScale}
+            onSelect={setSelectedData}
+            selectedSatData={selectedData}
+            is2D={mapProjection === '2D'}
+          />
+        )}
+
+        {/* AIRSPACE — show in AIRSPACE or ALL */}
+        {!(flightsLoading && aviationLoading) && (activeDomain === 'AIRSPACE' || activeDomain === 'ALL') && (
+          <FlightSwarm
+            flights={activeDomain === 'ALL' ? mergedFlights : filteredData}
+            onSelect={setSelectedData}
+            selectedFlightData={selectedData}
+            is2D={mapProjection === '2D'}
+          />
+        )}
+
+        {/* MARITIME — show in MARITIME or ALL */}
+        {!vesselsLoading && (activeDomain === 'MARITIME' || activeDomain === 'ALL') && (
+          <VesselSwarm
+            vessels={activeDomain === 'ALL' ? vessels : filteredData}
+            onSelect={setSelectedData}
+            selectedVesselData={selectedData}
+            is2D={mapProjection === '2D'}
+          />
+        )}
+      </Canvas>
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
     </div>
   );
 }

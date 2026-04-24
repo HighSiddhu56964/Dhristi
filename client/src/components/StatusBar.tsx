@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 
 interface StatusBarProps {
+<<<<<<< HEAD
   activeView: 'globe' | 'india' | 'graph';
   graphStats: { nodes: number; edges: number } | null;
   showTelemetry: boolean;
@@ -9,6 +10,15 @@ interface StatusBarProps {
 }
 
 export default function StatusBar({ activeView, graphStats, showTelemetry, onToggleTelemetry, onSwitchView }: StatusBarProps) {
+=======
+  activeView: 'globe' | 'graph';
+  graphStats: { nodes: number; edges: number } | null;
+  showTelemetry: boolean;
+  onToggleTelemetry: () => void;
+}
+
+export default function StatusBar({ activeView, graphStats, showTelemetry, onToggleTelemetry }: StatusBarProps) {
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
   const [time, setTime] = useState(new Date());
 
   useEffect(() => {
@@ -29,6 +39,7 @@ export default function StatusBar({ activeView, graphStats, showTelemetry, onTog
         <span className="sb-label">INTELLIGENCE PLATFORM</span>
       </div>
       <div className="sb-center">
+<<<<<<< HEAD
         <button 
           className={`sb-chip ${activeView === 'globe' ? 'active' : ''}`}
           onClick={() => onSwitchView('globe')}
@@ -48,6 +59,14 @@ export default function StatusBar({ activeView, graphStats, showTelemetry, onTog
         >
           GRAPH {activeView === 'graph' ? '●' : '○'}
         </button>
+=======
+        <span className={`sb-chip ${activeView === 'globe' ? 'active' : ''}`}>
+          GLOBE {activeView === 'globe' ? '●' : '○'}
+        </span>
+        <span className={`sb-chip ${activeView === 'graph' ? 'active' : ''}`}>
+          GRAPH {activeView === 'graph' ? '●' : '○'}
+        </span>
+>>>>>>> 6f18492272acb2396f6894ee2272150ee1f05ea0
         {graphStats && (
           <>
             <span className="sb-sep">|</span>
