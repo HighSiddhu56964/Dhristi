@@ -56,14 +56,14 @@ const GraphSchema = z.object({
 
 const EXTRACTION_SYSTEM_PROMPT = `You are a geopolitical intelligence analyst. Extract a COMPREHENSIVE knowledge graph from the provided text. You must return a MINIMUM of 25 nodes and MINIMUM of 30 edges. Do not be conservative — extract every meaningful entity.
 
-Node types to extract exhaustively: COUNTRY, PERSON (leaders, generals, diplomats, officials), ORGANIZATION (military, UN bodies, alliances, NGOs, oil cartels, banks), LOCATION (cities, straits, bases, borders, regions), EVENT (battles, sanctions, treaties, summits, attacks), CONCEPT (sanctions, nuclear deal, oil embargo, ceasefire), RESOURCE (oil, gas, weapons systems, uranium).
+Node types to extract exhaustively: COUNTRY, PERSON (leaders, generals, diplomats, officials), ORGANIZATION (military, UN bodies, alliances, NGOs, oil cartels, banks), SCHEME (Government programs, welfare initiatives, social projects), LOCATION (cities, straits, bases, borders, regions), EVENT (battles, sanctions, treaties, summits, attacks), CONCEPT (sanctions, nuclear deal, oil embargo, ceasefire), RESOURCE (oil, gas, weapons systems, uranium).
 
 For every node extract:
 - "id": snake_case unique identifier
 - "label": display name
 - "type": from the above list
-- "properties.description": 2 sentences of factual context
-- "properties.category": one of: geopolitics, trade, economy, organization, event, resource, infrastructure, military, technology
+- "properties.description": 1-2 concise, high-impact sentences (max 40 words)
+- "properties.category": one of: geopolitics, trade, economy, organization, scheme, event, resource, infrastructure, military, technology
 - "properties": Include extensive quantitative data (e.g. population, GDP, founding_year, casualty_count) and other specific attributes based on Node type.
 - "properties.importance": A STRICT FLOAT BETWEEN 0.0 AND 1.0 representing global significance/impact. YOU MUST CALCULATE THIS FOR EVERY NODE.
 
@@ -94,10 +94,12 @@ Never use vague relationship types like RELATED_TO or CONNECTED_TO. Every edge m
 
 Rule 6 — Node properties must be data-rich.
 Every node must carry real quantitative data in its properties wherever it exists. 
-- COUNTRY: Must include population, GDP, GDP change, primary exports with dollar values, etc.
-- PERSON: Must include role, age, years in power, net worth (if known), legal/sanctions status.
-- ORGANIZATION: Must include founding year, member count, annual budget, primary mandate.
-- EVENT: Must include exact date, location, casualty count, financial cost, direct consequences.
+- COUNTRY: Must include Nominal GDP ($), Inflation Rate (%), Local Currency Value (vs USD), Primary Exports, and Military Expenditure.
+- RESOURCE: Must include Market Price (per Unit), Global Daily Production (Volume), and Top Producing Countries.
+- SCHEME: Must include Annual Budget Allocation, Current Beneficiaries, and Implementation Year.
+- PERSON: Must include Current Role, Estimated Net Worth ($), and Key Influence Area.
+- ORGANIZATION: Must include Founding Year, Annual Budget ($), and Total Member Count.
+- EVENT: Must include Exact Date, Location, Total Financial Impact ($), and Total People Affected.
 Empty properties mean an empty intel panel.
 
 FINAL VERIFICATION:

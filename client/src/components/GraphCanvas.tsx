@@ -148,6 +148,13 @@ const GraphCanvas = forwardRef(function GraphCanvas({ data, onNodeClick }: Props
     fg.d3Force('center').strength(0.03);
   }, [graphData]);
 
+  // Force redraw when view mode changes
+  useEffect(() => {
+    if (fgRef.current) {
+      fgRef.current.d3ReheatSimulation();
+    }
+  }, [viewMode]);
+
   // Wiki fetch
   const fetchWiki = useCallback((name: string) => {
     if (wikiCache[name]) return;

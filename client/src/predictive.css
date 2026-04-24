@@ -143,7 +143,8 @@
 .ind-safe { background: #22c55e; }
 .ind-warn { background: #f59e0b; }
 .ind-crit { background: #ef4444; }
-.ind-thresh { position: absolute; top: 0; width: 2px; height: 100%; background: #ffffff; z-index: 2; box-shadow: 0 0 4px #fff; }
+.ind-thresh-safe { position: absolute; top: 0; width: 3px; height: 100%; background: #22c55e; z-index: 3; box-shadow: 0 0 6px rgba(34, 197, 94, 0.4); }
+.ind-thresh-crit { position: absolute; top: 0; width: 2px; height: 100%; background: #ffffff; z-index: 4; box-shadow: 0 0 8px #fff; }
 .ind-nums { width: 140px; display: flex; justify-content: space-between; align-items: center; }
 .ind-cur { font-size: 11px; font-weight: 700; color: #e2e8f0; }
 .ind-days { font-size: 9px; padding: 2px 6px; background: rgba(239,68,68,0.1); color: #ef4444; border-radius: 4px; }
@@ -185,12 +186,82 @@
 .skl-b { height: 4px; background: rgba(56,189,248,0.2); border-radius: 2px; }
 .w70 { width: 70%; } .w40 { width: 40%; } .w90 { width: 90%; } .w50 { width: 50%; }
 
-/* Add predict-btn into intel panel styles */
-.predict-btn {
-  width: 100%; padding: 14px; background: rgba(129, 140, 248, 0.1); border: 1px solid #818cf8;
-  color: #818cf8; font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace;
-  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-  letter-spacing: 1px; transition: all 0.2s;
-  margin-top: 16px;
+/* Enhanced Indicators */
+.ind-row-complex {
+  display: flex; flex-direction: column; gap: 8px; background: #060d1a; padding: 16px; 
+  border: 1px solid #1a2744; border-radius: 4px; transition: border-color 0.2s;
 }
-.predict-btn:hover { background: rgba(129, 140, 248, 0.2); box-shadow: 0 0 12px rgba(129, 140, 248, 0.3); }
+.ind-row-complex:hover { border-color: #38bdf8; }
+.ind-header-row { display: flex; justify-content: space-between; align-items: center; }
+.ind-status-badge {
+  font-size: 8px; font-weight: 800; padding: 2px 8px; border-radius: 10px;
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.ind-num-group { display: flex; flex-direction: column; gap: 2px; }
+.ind-label-sm { font-size: 8px; color: #475569; font-weight: 700; letter-spacing: 0.5px; }
+.ind-thresh-val { font-size: 11px; font-weight: 700; color: #f43f5e; }
+.ind-footer-meta { 
+  display: flex; justify-content: space-between; align-items: center; 
+  margin-top: 10px; padding-top: 8px; border-top: 1px solid #0d1830;
+  font-size: 10px; color: #475569;
+}
+.ind-significance { font-style: italic; color: #38bdf8; max-width: 70%; text-align: right; }
+.pp-zoom-tag { 
+  font-size: 8px; color: #38bdf8; background: rgba(56, 189, 248, 0.1); 
+  padding: 1px 4px; border: 1px solid rgba(56, 189, 248, 0.2); 
+  border-radius: 2px; margin-left: 6px; font-weight: 800;
+}
+/* Predictive Button in Intel Panel */
+.ip-actions {
+  padding: 16px 24px;
+  background: rgba(0, 0, 0, 0.4);
+  border-top: 1px solid #1a2744;
+  backdrop-filter: blur(10px);
+}
+
+.predict-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(90deg, rgba(129, 140, 248, 0.1) 0%, rgba(129, 140, 248, 0.05) 100%);
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  color: #818cf8;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.predict-btn:hover {
+  background: rgba(129, 140, 248, 0.2);
+  border-color: #818cf8;
+  color: #fff;
+  box-shadow: 0 0 20px rgba(129, 140, 248, 0.4);
+  transform: translateY(-1px);
+}
+
+.predict-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 2px 10px rgba(129, 140, 248, 0.2);
+}
+
+.pp-verified-badge {
+  font-size: 8px; font-weight: 800; padding: 2px 6px; 
+  background: rgba(34, 197, 94, 0.1); color: #22c55e; 
+  border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 4px;
+  letter-spacing: 1px; animation: pulseGlow 2s infinite;
+}
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 0px rgba(34, 197, 94, 0); }
+  50% { box-shadow: 0 0 8px rgba(34, 197, 94, 0.3); }
+  100% { box-shadow: 0 0 0px rgba(34, 197, 94, 0); }
+}

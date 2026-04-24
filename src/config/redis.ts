@@ -42,20 +42,17 @@ export function getRedisClient(): Redis {
       password: config.password,
       db: config.db,
       keyPrefix: config.keyPrefix,
-      maxRetriesPerRequest: 3,
+      maxRetriesPerRequest: 1,
       retryStrategy(times: number) {
-        if (times > 5) {
-          console.error("[Redis] Max retries reached, giving up");
-          return null;
-        }
-        return Math.min(times * 200, 2000);
+        // Stop retrying immediately if connection fails to prevent spam when offline
+        return null; 
       },
       lazyConnect: true,
     });
 
     client.on("connect", () => console.log("[Redis] ✅ Connected"));
-    client.on("error", (err) => console.error("[Redis] ❌ Error:", err.message));
-    client.on("close", () => console.log("[Redis] 🔌 Connection closed"));
+    // Suppress error and close events to prevent terminal spam when Redis is offline
+    client.on("error", () => {}); 
   }
   return client;
 }
@@ -72,16 +69,15 @@ export function getRedisSubscriber(): Redis {
       port: config.port,
       password: config.password,
       db: config.db,
-      maxRetriesPerRequest: 3,
+      maxRetriesPerRequest: 1,
       retryStrategy(times: number) {
-        if (times > 5) return null;
-        return Math.min(times * 200, 2000);
+        return null; // Stop retrying immediately to prevent spam
       },
       lazyConnect: true,
     });
 
     subscriber.on("connect", () => console.log("[Redis:Sub] ✅ Connected"));
-    subscriber.on("error", (err) => console.error("[Redis:Sub] ❌ Error:", err.message));
+    subscriber.on("error", () => {}); // Suppress terminal spam
   }
   return subscriber;
 }
@@ -136,6 +132,7 @@ export async function publishToStream(
 ): Promise<string | null> {
   try {
     const c = getRedisClient();
+    if (c.status !== "ready") return null;
     const id = await c.xadd(streamKey, "*", ...Object.entries(fields).flat());
     return id;
   } catch (err) {
@@ -154,6 +151,7 @@ export async function readFromStream(
 ): Promise<Array<{ id: string; fields: Record<string, string> }>> {
   try {
     const c = getRedisClient();
+    if (c.status !== "ready") return [];
     const entries = await c.xrevrange(streamKey, "+", "-", "COUNT", count);
     return entries.map(([id, fields]) => {
       const fieldObj: Record<string, string> = {};
@@ -175,6 +173,7 @@ export async function readFromStream(
 export async function trimStream(streamKey: string, maxLen: number = 10000): Promise<void> {
   try {
     const c = getRedisClient();
+    if (c.status !== "ready") return;
     await c.xtrim(streamKey, "MAXLEN", "~", maxLen);
   } catch (err) {
     console.error(`[Redis] Failed to trim ${streamKey}:`,

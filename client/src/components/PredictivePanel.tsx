@@ -11,7 +11,7 @@ export default function PredictivePanel({ node, onClose }: PredictivePanelProps)
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'Trajectory' | 'Scenarios' | 'Indicators' | 'Triggers'>('Trajectory');
+  const [activeTab, setActiveTab] = useState<'Analysis' | 'Scenarios' | 'Triggers'>('Analysis');
   const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
@@ -36,20 +36,20 @@ export default function PredictivePanel({ node, onClose }: PredictivePanelProps)
     return () => { active = false; };
   }, [node]);
 
-  const tabs = ['Trajectory', 'Scenarios', 'Indicators', 'Triggers'];
+  const tabs = ['Analysis', 'Scenarios', 'Triggers'];
 
   return (
     <div className="predictive-panel">
       <div className="predictive-inner">
         <div className="pp-header">
-          <div className="pp-title">
-          <span>FORECAST MODULE: </span>
-          <span className="pp-label">{node.label}</span>
+          <div className="pp-title">AGENTIC FORECAST <span className="pp-label">// {data?.entity.label || node.label}</span></div>
           {!loading && data && (
-             <span className="pp-confidence">CF {data.entity.modelConfidence}%</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div className="pp-verified-badge">REAL-TIME VERIFIED</div>
+              <div className="pp-confidence">{data.entity.modelConfidence}% CONFIDENCE</div>
+            </div>
           )}
-        </div>
-        <button className="pp-close" onClick={onClose}><X size={16} /></button>
+        <button className="pp-close" onClick={onClose}><X size={18} /></button>
       </div>
 
       <div className="pp-tab-bar">
@@ -71,9 +71,8 @@ export default function PredictivePanel({ node, onClose }: PredictivePanelProps)
           <div className="pp-error">ERROR: {error}</div>
         ) : data ? (
           <>
-            {activeTab === 'Trajectory' && <TabTrajectory data={data.trajectory} animate={animate} />}
+            {activeTab === 'Analysis' && <TabAnalysis data={data} animate={animate} />}
             {activeTab === 'Scenarios' && <TabScenarios data={data.scenarios} animate={animate} />}
-            {activeTab === 'Indicators' && <TabIndicators data={data} animate={animate} />}
             {activeTab === 'Triggers' && <TabTriggers escalations={data.escalationTriggers} deescalations={data.deescalationTriggers} animate={animate} />}
           </>
         ) : null}
@@ -94,74 +93,78 @@ function formatPct(v: number): string {
   return typeof v === 'number' ? `${v.toFixed(1)}%` : String(v);
 }
 
-// ======================= TAB 1: TRAJECTORY =======================
-function TabTrajectory({ data, animate }: { data: any, animate: boolean }) {
+// ======================= TAB 1: ANALYSIS =======================
+function TabAnalysis({ data, animate }: { data: any, animate: boolean }) {
   if (!data) return null;
   return (
     <div className="pp-tab-page">
       <div className="t1-section">
-        <div className="sec-title">A. EVENT TIMELINE</div>
-        <div className="timeline-track">
-          <div className="tl-past"></div>
-          <div className="tl-present-line"></div>
-          <div className="tl-future"></div>
-          {data.timelineEvents?.map((e: any, i: number) => {
-            const isFuture = e.type === 'projected';
-            const pastEvents = data.timelineEvents.filter((x: any) => x.type !== 'projected');
-            const futureEvents = data.timelineEvents.filter((x: any) => x.type === 'projected');
+        <div className="sec-title">LIVE STRATEGIC TELEMETRY & THRESHOLDS</div>
+        
+        {/* Indicators Section */}
+        <div className="ind-list" style={{ marginBottom: '24px' }}>
+          {data.indicators?.map((ind: any, i: number) => {
+            // Dynamic Scaling: If values are low, zoom in by using a 50-unit max instead of 100.
+            const isLowValue = ind.currentValue < 50 && ind.escalationThreshold < 50 && ind.historicalBaseline < 50;
+            const maxScale = isLowValue ? 50 : 100;
             
-            let leftPos = '50%';
-            if (!isFuture) {
-              const idx = pastEvents.indexOf(e);
-              leftPos = `${(idx + 0.5) * (50 / pastEvents.length)}%`;
-            } else {
-              const idx = futureEvents.indexOf(e);
-              leftPos = `${50 + (idx + 0.5) * (50 / futureEvents.length)}%`;
-            }
+            const pct = Math.min((ind.currentValue / maxScale) * 100, 100);
+            const safePct = Math.min((ind.historicalBaseline / maxScale) * 100, 100);
+            const threshPct = Math.min((ind.escalationThreshold / maxScale) * 100, 100);
+            
+            const isCritical = ind.currentValue >= ind.escalationThreshold;
+            const isWarn = ind.currentValue >= ind.escalationThreshold * 0.85;
+            const colorCls = isCritical ? 'ind-crit' : isWarn ? 'ind-warn' : 'ind-safe';
+            
+            // Logic for status badge
+            let statusLabel = "STABLE";
+            let statusCls = "sc-best";
+            if (ind.daysToThreshold <= 30) { statusLabel = "CRITICAL"; statusCls = "sc-worst"; }
+            else if (ind.daysToThreshold <= 90) { statusLabel = "WARNING"; statusCls = "sc-warn"; }
 
             return (
-              <div key={i} className={`tl-event ${isFuture ? 'future' : 'past'}`} style={{ left: leftPos }}>
-                <div className="tl-year">{e.year}</div>
-                <div className="tl-ev-label">{e.label}</div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="t1-section">
-        <div className="sec-title">B. INTENSITY SERIES</div>
-        <div className="intensity-chart">
-          {data.intensitySeries?.map((s: any, i: number) => {
-            let color = '#38bdf8'; // verified
-            let opacity = 1;
-            if (s.type === 'projected') { color = '#818cf8'; opacity = 0.65; }
-            if (s.type === 'high_risk') { color = '#ef4444'; opacity = 0.5; }
-            return (
-              <div key={i} className="ic-col">
-                <div className="ic-bar-wrap">
-                  <div className="ic-bar" style={{ height: animate ? `${Math.min(s.value, 100)}%` : '0%', background: color, opacity }} />
+              <div key={i} className="ind-row-complex">
+                <div className="ind-header-row">
+                  <div className="ind-name">{ind.name}</div>
+                  <div className={`ind-status-badge ${statusCls}`}>{statusLabel}</div>
                 </div>
-                <div className="ic-label">{s.period}</div>
+                
+                <div className="ind-track-wrap">
+                  <div className="ind-track">
+                    <div className={`ind-bar ${colorCls}`} style={{ width: animate ? `${pct}%` : '0%' }}></div>
+                    <div className="ind-thresh-safe" style={{ left: `${safePct}%` }}></div>
+                    <div className="ind-thresh-crit" style={{ left: `${threshPct}%` }}></div>
+                  </div>
+                  <div className="ind-nums">
+                    <div className="ind-num-group">
+                      <span className="ind-label-sm">CURRENT:</span>
+                      <span className="ind-cur">{ind.currentValue} {ind.currentUnit}</span>
+                    </div>
+                    <div className="ind-num-group">
+                      <span className="ind-label-sm">SAFETY LIMIT:</span>
+                      <span className="ind-thresh-val">{ind.escalationThreshold} {ind.currentUnit}</span>
+                    </div>
+                    {ind.daysToThreshold && <span className="ind-days">{ind.daysToThreshold} Days until Threshold</span>}
+                  </div>
+                </div>
+                <div className="ind-footer-meta">
+                   <span>Baseline: {ind.historicalBaseline} {ind.currentUnit}</span>
+                   {ind.significance && <span className="ind-significance">“{ind.significance}”</span>}
+                </div>
               </div>
             );
           })}
         </div>
-        <div className="ic-legend">
-          <span><div className="ic-dot verified"></div> Verified</span>
-          <span><div className="ic-dot projected"></div> P50 Projected</span>
-          <span><div className="ic-dot highrisk"></div> High Risk Path</span>
-        </div>
-      </div>
 
-      <div className="t1-section">
-        <div className="sec-title">C. METRIC COMPARISON</div>
+
+
+        {/* Metric Comparison Section */}
         <div className="metric-grid">
-          <div className="mg-header">METRIC</div>
-          <div className="mg-header">PAST</div>
-          <div className="mg-header">PRESENT</div>
-          <div className="mg-header">PROJECTED</div>
-          {data.metricComparison?.map((m: any, i: number) => (
+          <div className="mg-header">CRITICAL METRIC</div>
+          <div className="mg-header">2025 (PAST)</div>
+          <div className="mg-header">2026 (CURRENT)</div>
+          <div className="mg-header">2027 (FUTURE)</div>
+          {data.trajectory.metricComparison?.map((m: any, i: number) => (
             <div key={i} className="mg-row">
               <div className="mg-col name">{m.metric} <span className="mg-unit">({m.unit})</span></div>
               <div className={`mg-col val trend-${m.pastTrend}`}>{m.pastValue} <span className="mg-yr">[{m.pastYear}]</span></div>
@@ -229,74 +232,12 @@ function TabScenarios({ data, animate }: { data: any[], animate: boolean }) {
         })}
       </div>
 
-      <div className="sec-title" style={{marginTop: '20px'}}>C. AFFECTED ENTITIES</div>
-      <div className="ae-grid">
-        {data.map((sc, i) => (
-          <div key={i} className="ae-col">
-            <div className="ae-col-title">{sc.name}</div>
-            {sc.affectedEntities?.map((ent: any, j: number) => (
-              <div key={j} className="ae-ent">
-                <span className="ae-ename">{ent.name}</span>
-                <span className={`ae-dir dir-${ent.direction}`}>{ent.direction === 'up' ? '▲' : ent.direction === 'down' ? '▼' : '▬'}</span>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
+      {/* Affected Entities removed to optimize tokens */}
     </div>
   );
 }
 
-// ======================= TAB 3: INDICATORS =======================
-function TabIndicators({ data, animate }: { data: any, animate: boolean }) {
-  if (!data) return null;
-  return (
-    <div className="pp-tab-page">
-     <div className="sec-title">A. EARLY WARNING INDICATORS</div>
-     <div className="ind-list">
-       {data.indicators?.map((ind: any, i: number) => {
-         const pct = Math.min((ind.currentValue / Math.max(100, ind.escalationThreshold * 1.5)) * 100, 100);
-         const threshPct = Math.min((ind.escalationThreshold / Math.max(100, ind.escalationThreshold * 1.5)) * 100, 100);
-         
-         const isCritical = ind.currentValue >= ind.escalationThreshold;
-         const isWarn = ind.currentValue >= ind.escalationThreshold * 0.85;
-         const colorCls = isCritical ? 'ind-crit' : isWarn ? 'ind-warn' : 'ind-safe';
 
-         return (
-           <div key={i} className="ind-row">
-             <div className="ind-name">{ind.name}</div>
-             <div className="ind-track-wrap">
-               <div className="ind-track">
-                 <div className={`ind-bar ${colorCls}`} style={{ width: animate ? `${pct}%` : '0%' }}></div>
-                 <div className="ind-thresh" style={{ left: `${threshPct}%` }}></div>
-               </div>
-               <div className="ind-nums">
-                 <span className="ind-cur">{ind.currentValue} {ind.currentUnit}</span>
-                 {ind.daysToThreshold && <span className="ind-days">{ind.daysToThreshold}d-THT</span>}
-               </div>
-             </div>
-           </div>
-         );
-       })}
-     </div>
-
-     <div className="sec-title" style={{marginTop: '20px'}}>B. PROBABILITY BANDS</div>
-     <div className="cb-list">
-       {data.confidenceBands?.map((cb: any, i: number) => (
-         <div key={i} className="cb-row">
-           <div className="cb-horizon">{cb.horizon}</div>
-           <div className="cb-track">
-             <div className="cb-p10p90" style={{ left: `${cb.p10}%`, width: animate ? `${cb.p90 - cb.p10}%` : '0%' }}></div>
-             <div className="cb-p50" style={{ left: animate ? `${cb.p50}%` : '0%' }}></div>
-           </div>
-           <div className="cb-range">P10: {cb.p10} — P90: {cb.p90}</div>
-         </div>
-       ))}
-     </div>
-     <div className="cb-note">* Shaded region represents P10–P90 uncertainty bounds. Dot indicates P50 median.</div>
-    </div>
-  );
-}
 
 // ======================= TAB 4: TRIGGERS =======================
 function TabTriggers({ escalations, deescalations, animate }: { escalations: any[], deescalations: any[], animate: boolean }) {

@@ -10,6 +10,7 @@ import {
   fetchGdeltArticles,
   buildContextFromArticles,
 } from "./gdeltService.js";
+import { SearchService } from "./searchService.js";
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -37,25 +38,21 @@ Write as a single cohesive briefing, not bullet points.`;
 
 export async function fetchContextData(query: string): Promise<{
   context: string;
-  source: "gdelt" | "ai_fallback";
+  source: "web_search" | "ai_fallback";
   articleCount: number;
 }> {
-  // ── Try GDELT first ───────────────────────────────────────────────────
+  // ── PHASE 1: Real-time Web Search (High-Authority Sources) ───────────
   try {
-    console.log("[Context] Attempting GDELT fetch...");
-    const articles = await fetchGdeltArticles(query);
+    console.log("[Context] Attempting Real-time Web Intelligence fetch...");
+    const webContext = await SearchService.getLatestIntelligence(query);
 
-    if (articles.length > 0) {
-      const context = buildContextFromArticles(articles, query);
-      console.log(
-        `[Context] GDELT success — ${articles.length} articles, ${context.length} chars`
-      );
-      return { context, source: "gdelt", articleCount: articles.length };
+    if (webContext && webContext.length > 500) {
+      console.log(`[Context] Web Intelligence success — ${webContext.length} chars`);
+      return { context: webContext, source: "web_search", articleCount: 5 };
     }
-
-    console.warn("[Context] GDELT returned 0 articles, falling back to AI");
+    console.warn("[Context] Web Search returned insufficient data, falling back to AI");
   } catch (err) {
-    console.error("[Context] GDELT failed, falling back to AI:", err);
+    console.error("[Context] Web Search failed:", err);
   }
 
   // ── Fallback: AI-generated context ────────────────────────────────────

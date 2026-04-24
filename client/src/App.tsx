@@ -426,9 +426,11 @@ export default function App() {
                 <div className="result-section">
                   <h3>DEEP INTELLIGENCE FINDINGS</h3>
                   <ul>
-                    {reEvalResult.deepInsights.map((item: string, i: number) => (
-                      <li key={i}>{item}</li>
-                    ))}
+                    {Array.isArray(reEvalResult.deepInsights) 
+                      ? reEvalResult.deepInsights.map((item: any, i: number) => (
+                          <li key={i}>{typeof item === 'object' ? JSON.stringify(item) : String(item)}</li>
+                        ))
+                      : <li>{typeof reEvalResult.deepInsights === 'object' ? JSON.stringify(reEvalResult.deepInsights) : String(reEvalResult.deepInsights)}</li>}
                   </ul>
                 </div>
               )}
@@ -436,9 +438,11 @@ export default function App() {
                 <div className="result-section">
                   <h3>THREAT ASSESSMENT</h3>
                   <ul>
-                    {reEvalResult.threatAssessment.map((item: string, i: number) => (
-                      <li key={i}>{item}</li>
-                    ))}
+                    {Array.isArray(reEvalResult.threatAssessment)
+                      ? reEvalResult.threatAssessment.map((item: any, i: number) => (
+                          <li key={i}>{typeof item === 'object' ? JSON.stringify(item) : String(item)}</li>
+                        ))
+                      : <li>{typeof reEvalResult.threatAssessment === 'object' ? JSON.stringify(reEvalResult.threatAssessment) : String(reEvalResult.threatAssessment)}</li>}
                   </ul>
                 </div>
               )}
