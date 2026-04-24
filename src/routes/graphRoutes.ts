@@ -7,13 +7,13 @@
 
 import { Router, type Request, type Response } from "express";
 import { z } from "zod";
-import { fetchContextData } from "../services/contextService.js";
+import { fetchContextData } from "../services/contextService.ts";
 import { generateKnowledgeGraph } from "../services/graphExtractor.js";
-import { saveGraphToNeo4j, getGraphSnapshot, getNeo4jSession } from "../services/neo4jService.js";
-import { fetchEntityInfo } from "../services/wikiService.js";
-import { normalizeGraph } from "../utils/graphNormalizer.js";
-import { analyzeGraphPredictively } from "../services/predictiveService.js";
-import { getAlgorithmResults } from "../services/graphAlgorithmService.js";
+import { saveGraphToNeo4j, getGraphSnapshot, getNeo4jSession } from "../services/neo4jService.ts";
+import { fetchEntityInfo } from "../services/wikiService.ts";
+import { normalizeGraph } from "../utils/graphNormalizer.ts";
+import { analyzeGraphPredictively } from "../services/predictiveService.ts";
+import { getAlgorithmResults } from "../services/graphAlgorithmService.ts";
 
 const router = Router();
 

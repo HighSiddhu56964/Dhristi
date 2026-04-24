@@ -8,9 +8,9 @@
 
 import OpenAI from "openai";
 import { z } from "zod";
-import type { KnowledgeGraph } from "../types/graph.js";
-import { deduplicateGraph } from "../utils/normalize.js";
-import { logEvent } from "./eventService.js";
+import type { KnowledgeGraph } from "../types/graph.ts";
+import { deduplicateGraph } from "../utils/normalize.ts";
+import { logEvent } from "./eventService.ts";
 
 // Simple in-memory cache to prevent redundant heavy Groq extractions
 const extractionCache = new Map<string, KnowledgeGraph>();

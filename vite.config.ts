@@ -14,6 +14,10 @@ export default defineConfig({
       "/api": "http://localhost:3000",
       "/graph": "http://localhost:3000",
       "/health": "http://localhost:3000",
+      "/socket.io": {
+        target: "http://localhost:3000",
+        ws: true,
+      },
     },
   },
 });
