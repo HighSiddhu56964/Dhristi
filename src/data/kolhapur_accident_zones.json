@@ -1,0 +1,8 @@
+[
+  { "id": "a1", "latitude": 16.7050, "longitude": 74.2433, "severity": 4, "type": "Intersection collision", "insight": "Improve road infrastructure and install traffic signals" },
+  { "id": "a2", "latitude": 16.7110, "longitude": 74.2200, "severity": 5, "type": "Highway speeding", "insight": "Implement speed cameras and rumple strips" },
+  { "id": "a3", "latitude": 16.6900, "longitude": 74.2550, "severity": 3, "type": "Pothole-related", "insight": "Initiate emergency road surface patching" },
+  { "id": "a4", "latitude": 16.6800, "longitude": 74.2350, "severity": 2, "type": "Driver visibility", "insight": "Install street lighting and reflective markers" },
+  { "id": "a5", "latitude": 16.7250, "longitude": 74.2480, "severity": 4, "type": "Pedestrian accident", "insight": "Construct pedestrian overpass and zebra crossings" },
+  { "id": "a6", "latitude": 16.7100, "longitude": 74.2350, "severity": 5, "type": "Blind curve", "insight": "Improve road infrastructure and widen shoulders" }
+]

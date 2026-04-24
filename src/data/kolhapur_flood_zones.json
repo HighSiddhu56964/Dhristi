@@ -1,0 +1,7 @@
+[
+  { "id": "f1", "latitude": 16.7050, "longitude": 74.2500, "severity": 5, "type": "Riverbank overflow", "insight": "Upgrade drainage systems and initiate preemptive evacuation" },
+  { "id": "f2", "latitude": 16.7100, "longitude": 74.2600, "severity": 4, "type": "Low-lying settlement", "insight": "Strengthen river embankments and levees" },
+  { "id": "f3", "latitude": 16.6900, "longitude": 74.2400, "severity": 3, "type": "Waterlogging", "insight": "Upgrade drainage systems and implement high-capacity pumps" },
+  { "id": "f4", "latitude": 16.7200, "longitude": 74.2650, "severity": 5, "type": "Flash flood risk", "insight": "Deploy early warning SMS broadcast systems" },
+  { "id": "f5", "latitude": 16.6800, "longitude": 74.2450, "severity": 2, "type": "Minor logging", "insight": "Clear local storm drains immediately" }
+]

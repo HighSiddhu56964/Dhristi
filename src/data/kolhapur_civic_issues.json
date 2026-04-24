@@ -1,0 +1,7 @@
+[
+  { "id": "cv1", "latitude": 16.7000, "longitude": 74.2400, "severity": 4, "type": "Garbage dump", "insight": "Deploy rapid sanitation teams and optimize waste collection routing" },
+  { "id": "cv2", "latitude": 16.7120, "longitude": 74.2500, "severity": 3, "type": "Traffic congestion", "insight": "Re-route heavy vehicles and synchronize traffic signals" },
+  { "id": "cv3", "latitude": 16.6950, "longitude": 74.2300, "severity": 5, "type": "Clogged drainage", "insight": "Dispatch emergency vacuum trucks for drainage clearance" },
+  { "id": "cv4", "latitude": 16.7200, "longitude": 74.2550, "severity": 4, "type": "Water supply outage", "insight": "Deploy emergency water tankers and inspect pipeline" },
+  { "id": "cv5", "latitude": 16.6850, "longitude": 74.2250, "severity": 2, "type": "Broken streetlight", "insight": "Schedule municipal maintenance for LED replacement" }
+]

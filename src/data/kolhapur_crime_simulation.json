@@ -1,0 +1,101 @@
+[
+  { 
+    "id": "k1", 
+    "latitude": 16.4800, 
+    "longitude": 73.9800, 
+    "severity": 4, 
+    "type": "Burglary", 
+    "zoneType": "Rural (Gudal village, Radhanagari)", 
+    "date": "April 21, 2026",
+    "description": "6 houses were looted by masked men (caught on CCTV). Cash, silver, and a motorcycle stolen. Targeted empty homes.",
+    "insight": "Pattern detected: Rural area theft. Suggest increasing Gram Panchayat CCTV integration and night patrol frequency." 
+  },
+  { 
+    "id": "k2", 
+    "latitude": 16.6500, 
+    "longitude": 74.2000, 
+    "severity": 5, 
+    "type": "Murder", 
+    "zoneType": "Rural (Juni Sonatalli, Karvir)", 
+    "date": "June 2022 (judgment in 2026)",
+    "description": "Man stabbed his friend after an argument. Victim died next day in hospital. Accused got life imprisonment.",
+    "insight": "Pattern detected: Personal dispute in rural zone. Suggest deploying community mediators and regular dispute tracking." 
+  },
+  { 
+    "id": "k3", 
+    "latitude": 16.7100, 
+    "longitude": 74.2300, 
+    "severity": 4, 
+    "type": "Communal Violence/Arson", 
+    "zoneType": "City Zone (Siddharth Nagar)", 
+    "date": "August 2025",
+    "description": "Clash between two groups. Vehicles burned, stone-pelting. 200+ people booked, 10 injured.",
+    "insight": "Pattern detected: Urban riot. Re-evaluate rapid action force deployment routes and monitor local social media triggers." 
+  },
+  { 
+    "id": "k4", 
+    "latitude": 16.7020, 
+    "longitude": 74.2400, 
+    "severity": 4, 
+    "type": "Violent Clash", 
+    "zoneType": "City Zone (Near CPR Hospital)", 
+    "date": "August 2025",
+    "description": "Stone pelting after dispute. Vehicles damaged and set on fire. Police used force to control situation.",
+    "insight": "Pattern detected: High-tension clash near critical infrastructure. Deploy permanent Riot Control Vehicle standby." 
+  },
+  { 
+    "id": "k5", 
+    "latitude": 16.6800, 
+    "longitude": 74.2600, 
+    "severity": 5, 
+    "type": "Child Death/Assault", 
+    "zoneType": "Industrial Area (Karveer taluka)", 
+    "date": "August 2024",
+    "description": "10-year-old girl found dead. Suspected sexual assault under investigation.",
+    "insight": "Pattern detected: Serious crime in industrial settlement. Increase area perimeter lighting and background check mandates for migrant workers." 
+  },
+  { 
+    "id": "k6", 
+    "latitude": 16.7050, 
+    "longitude": 74.2700, 
+    "severity": 4, 
+    "type": "Suspicious Death", 
+    "zoneType": "Industrial/Outer Area (Hockey Stadium Road)", 
+    "date": "December 2025",
+    "description": "Youth found tied to electric pole. Police investigating murder vs suicide.",
+    "insight": "Pattern detected: Severe incident on isolated road limits. Install automated license plate readers (ALPR) on outer boundary roads." 
+  },
+  { 
+    "id": "k7", 
+    "latitude": 16.7000, 
+    "longitude": 74.2450, 
+    "severity": 3, 
+    "type": "Extortion", 
+    "zoneType": "Busy Road (Central Bus Stand)", 
+    "date": "October 2025",
+    "description": "3 women + minor demanded ₹5 lakh to withdraw a criminal case.",
+    "insight": "Pattern detected: Opportunistic crime in busy transit hub. Deploy plainclothes anti-extortion squad." 
+  },
+  { 
+    "id": "k8", 
+    "latitude": 16.7500, 
+    "longitude": 74.5500, 
+    "severity": 4, 
+    "type": "Knife Attack", 
+    "zoneType": "City Extension (Jaysingpur – Gali No. 11)", 
+    "date": "December 2025",
+    "description": "Two youths stabbed in daylight. Triggered by argument.",
+    "insight": "Pattern detected: Street violence. Enhance beat marshall foot patrols in dense city extensions." 
+  },
+  { 
+    "id": "k9", 
+    "latitude": 16.7080, 
+    "longitude": 74.2380, 
+    "severity": 5, 
+    "type": "Severe Road Accident", 
+    "zoneType": "Busy Road (Shahupuri/Patki Hospital)", 
+    "date": "June 2024",
+    "description": "Bike hit auto; driver thrown out. 5 people injured.",
+    "insight": "Pattern detected: Collision on busy arterial road. Suggest immediate traffic calming measures and speed camera installation." 
+  }
+]
